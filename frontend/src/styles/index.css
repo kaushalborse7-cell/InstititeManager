@@ -1,0 +1,113 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Locked UI Design Tokens (UI_LOCK.md v1.0) */
+  --color-primary: #176b57;
+  --color-primary-hover: #115744;
+  --color-primary-soft: #eaf3ef;
+
+  --color-app-bg: #f7f9fb;
+  --color-sidebar-bg: #ffffff;
+  --color-header-bg: #ffffff;
+  --color-card-bg: #ffffff;
+  --color-surface-subtle: #f3f5f8;
+
+  --color-text-primary: #161b22;
+  --color-text-secondary: #59636e;
+  --color-text-muted: #68737d;
+
+  --color-border: #e8ecef;
+  --color-divider: #eef1f4;
+
+  --color-success: #16a673;
+  --color-warning: #d97706;
+  --color-danger: #dc3545;
+  --color-info: #2563eb;
+  --color-purple: #7c3aed;
+  --color-cyan: #0891b2;
+
+  --color-light-green: #e8f8f1;
+  --color-light-blue: #eaf2ff;
+  --color-light-purple: #f2ecff;
+  --color-light-orange: #fff5e5;
+  --color-light-red: #fdecec;
+  --color-light-cyan: #e6f7fa;
+
+  /* Layout Geometry Tokens */
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 72px;
+  --header-height: 64px;
+  --page-padding: 24px;
+  --card-padding: 20px;
+  --card-radius: 12px;
+  --control-radius: 8px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-app-bg);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-app-bg);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for sidebar & data tables */
+.ims-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ims-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ims-scroll::-webkit-scrollbar-thumb {
+  background-color: #d7dee4;
+  border-radius: 9999px;
+}
+
+.ims-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #bac4ce;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
