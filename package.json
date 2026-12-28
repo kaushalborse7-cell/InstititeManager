@@ -16,5 +16,8 @@
     "test:watch": "npm run test:watch --workspace=frontend",
     "test:e2e": "npm run test:e2e --workspace=frontend",
     "format": "npm run format --workspace=frontend"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

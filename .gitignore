@@ -24,3 +24,11 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Cloudflare local database
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Database backup
+education-erp-before-update.sql

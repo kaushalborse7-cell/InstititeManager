@@ -1,0 +1,1 @@
+SELECT s.admission_number,s.name,f.payable_paise/100.0 AS payable_rupees,f.paid_paise/100.0 AS paid_rupees,f.outstanding_paise/100.0 AS outstanding_rupees FROM v_fee_summary f JOIN students s ON s.id=f.student_id ORDER BY s.id;

@@ -1,0 +1,1 @@
+SELECT c.name AS course,b.name AS batch,y.name AS academic_year,b.capacity,br.name AS branch FROM batches b JOIN courses c ON c.id=b.course_id JOIN academic_years y ON y.id=b.academic_year_id JOIN branches br ON br.id=b.branch_id ORDER BY b.id;
