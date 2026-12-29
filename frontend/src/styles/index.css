@@ -8,46 +8,85 @@
 @tailwind utilities;
 
 :root {
-  /* Locked UI Design Tokens (UI_LOCK.md v1.0) */
-  --color-primary: #176b57;
-  --color-primary-hover: #115744;
-  --color-primary-soft: #eaf3ef;
+  /* Approved UI Design Tokens (UI_LOCK.md v2.0) */
+  --color-primary: #146b55;
+  --color-primary-dark: #0d5141;
+  --color-primary-hover: #105b49;
+  --color-primary-light: #e8f5ef;
+  --color-primary-soft: #f1f9f5;
+  --color-primary-gradient: linear-gradient(135deg, #19765e 0%, #105a48 100%);
 
-  --color-app-bg: #f7f9fb;
-  --color-sidebar-bg: #ffffff;
-  --color-header-bg: #ffffff;
+  --color-app-bg: #f5f8f7;
+  --color-app-bg-secondary: #f8fafb;
+  --color-app-gradient:
+    radial-gradient(ellipse at top left, rgba(20, 107, 85, 0.065), transparent 45%),
+    linear-gradient(135deg, #f3f8f5 0%, #f8fafb 55%, #f2f7f5 100%);
+
+  --color-sidebar-bg: rgba(255, 255, 255, 0.84);
+  --color-header-bg: rgba(255, 255, 255, 0.82);
   --color-card-bg: #ffffff;
-  --color-surface-subtle: #f3f5f8;
+  --color-surface-subtle: #f2f6f4;
+  --color-table-header-bg: #f1f6f3;
 
-  --color-text-primary: #161b22;
-  --color-text-secondary: #59636e;
-  --color-text-muted: #68737d;
+  --color-glass-bg: rgba(255, 255, 255, 0.82);
+  --color-glass-table-bg: rgba(255, 255, 255, 0.88);
+  --color-glass-border: rgba(255, 255, 255, 0.85);
+  --color-overlay-bg: rgba(23, 35, 31, 0.28);
 
-  --color-border: #e8ecef;
-  --color-divider: #eef1f4;
+  --color-text-primary: #17231f;
+  --color-text-secondary: #52615b;
+  --color-text-muted: #65756e;
 
-  --color-success: #16a673;
-  --color-warning: #d97706;
-  --color-danger: #dc3545;
-  --color-info: #2563eb;
-  --color-purple: #7c3aed;
-  --color-cyan: #0891b2;
+  --color-border: #dfe8e3;
+  --color-divider: #e7eeea;
 
-  --color-light-green: #e8f8f1;
-  --color-light-blue: #eaf2ff;
-  --color-light-purple: #f2ecff;
-  --color-light-orange: #fff5e5;
-  --color-light-red: #fdecec;
-  --color-light-cyan: #e6f7fa;
+  --color-success: #157456;
+  --color-warning: #b76a12;
+  --color-danger: #c93636;
+  --color-info: #146b55;
+  --color-purple: #5b4b8a;
+  --color-cyan: #0f766e;
+
+  --color-light-green: #e8f5ef;
+  --color-light-blue: #eaf4f1;
+  --color-light-purple: #f3f0fa;
+  --color-light-orange: #fff6e8;
+  --color-light-red: #fff1f1;
+  --color-light-cyan: #e8f5f3;
+
+  /* Glass Notification Tokens */
+  --color-glass-error-bg: rgba(255, 238, 238, 0.94);
+  --color-glass-error-border: rgba(220, 38, 38, 0.22);
+  --color-glass-error-text: #991b1b;
+
+  --color-glass-success-bg: rgba(232, 245, 239, 0.94);
+  --color-glass-success-border: rgba(21, 116, 86, 0.22);
+  --color-glass-success-text: #0d5141;
+
+  --color-glass-warning-bg: rgba(255, 247, 235, 0.94);
+  --color-glass-warning-border: rgba(183, 106, 18, 0.24);
+  --color-glass-warning-text: #854d0e;
+
+  --color-glass-info-bg: rgba(241, 249, 245, 0.94);
+  --color-glass-info-border: rgba(20, 107, 85, 0.2);
+  --color-glass-info-text: #17231f;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px 0 rgba(20, 45, 36, 0.04), 0 1px 2px -1px rgba(20, 45, 36, 0.03);
+  --shadow-dropdown: 0 12px 32px -6px rgba(20, 45, 36, 0.1), 0 4px 10px -2px rgba(20, 45, 36, 0.04);
+  --shadow-drawer: -12px 0 36px -8px rgba(20, 45, 36, 0.12), -2px 0 8px -2px rgba(20, 45, 36, 0.04);
+  --shadow-btn-primary: 0 2px 6px rgba(20, 107, 85, 0.22);
+  --shadow-btn-primary-hover: 0 6px 14px rgba(20, 107, 85, 0.26);
 
   /* Layout Geometry Tokens */
-  --sidebar-width: 240px;
+  --sidebar-width: 244px;
   --sidebar-collapsed-width: 72px;
   --header-height: 64px;
   --page-padding: 24px;
   --card-padding: 20px;
-  --card-radius: 12px;
-  --control-radius: 8px;
+  --card-radius: 14px;
+  --table-radius: 15px;
+  --control-radius: 10px;
 }
 
 @layer base {
@@ -65,7 +104,10 @@
 
   body {
     margin: 0;
+    min-height: 100vh;
     background-color: var(--color-app-bg);
+    background-image: var(--color-app-gradient);
+    background-attachment: fixed;
     color: var(--color-text-primary);
     font-size: 14px;
     line-height: 1.5;
@@ -82,6 +124,57 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Smooth glass surface helpers */
+.ims-glass {
+  background-color: var(--color-glass-bg);
+  border-color: var(--color-border);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .ims-glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Sonner Glassmorphism Toast Styling */
+.ims-toast {
+  border-radius: 14px !important;
+  border: 1px solid var(--color-glass-info-border) !important;
+  background: var(--color-glass-info-bg) !important;
+  color: var(--color-glass-info-text) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  padding: 12px 14px !important;
+}
+
+.ims-toast-error {
+  background: var(--color-glass-error-bg) !important;
+  border-color: var(--color-glass-error-border) !important;
+  color: var(--color-glass-error-text) !important;
+}
+
+.ims-toast-success {
+  background: var(--color-glass-success-bg) !important;
+  border-color: var(--color-glass-success-border) !important;
+  color: var(--color-glass-success-text) !important;
+}
+
+.ims-toast-warning {
+  background: var(--color-glass-warning-bg) !important;
+  border-color: var(--color-glass-warning-border) !important;
+  color: var(--color-glass-warning-text) !important;
+}
+
+.ims-toast-info {
+  background: var(--color-glass-info-bg) !important;
+  border-color: var(--color-glass-info-border) !important;
+  color: var(--color-glass-info-text) !important;
+}
+
 /* Subtle custom scrollbars for sidebar & data tables */
 .ims-scroll::-webkit-scrollbar {
   width: 6px;
@@ -93,12 +186,31 @@
 }
 
 .ims-scroll::-webkit-scrollbar-thumb {
-  background-color: #d7dee4;
+  background-color: #cbd6d0;
   border-radius: 9999px;
 }
 
 .ims-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #bac4ce;
+  background-color: #aebdb6;
+}
+
+/* Accordion smooth expand/collapse */
+.ims-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.ims-accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ims-accordion-inner {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

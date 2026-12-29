@@ -17,12 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/AlertDialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from '@/components/ui/Sheet';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/Sheet';
 import { cn } from '@/utils/cn';
 
 export interface ModalProps {
@@ -44,11 +39,10 @@ export function Modal({
   footer,
   size = 'md',
 }: ModalProps) {
-  const maxWidth =
-    size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg';
+  const maxWidth = size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg';
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={maxWidth}>
+      <DialogContent className={cn(maxWidth, 'bg-white/95 backdrop-blur-md')}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
@@ -79,7 +73,7 @@ export function FormDialog({
 }: FormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn('max-w-xl', className)}>
+      <DialogContent className={cn('max-w-xl bg-white/95 backdrop-blur-md', className)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
@@ -113,10 +107,21 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        className={cn(
+          'rounded-[14px] backdrop-blur-md',
+          destructive
+            ? 'border-[rgba(220,38,38,0.22)] bg-[rgba(255,238,238,0.95)]'
+            : 'border-border bg-white/95',
+        )}
+      >
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle className={destructive ? 'text-[#991B1B]' : undefined}>
+            {title}
+          </AlertDialogTitle>
+          <AlertDialogDescription className={destructive ? 'text-[#7F1D1D]' : undefined}>
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
@@ -158,6 +163,16 @@ export function DeleteConfirmation({
   );
 }
 
+export type SideDrawerSize = 'sm' | 'md' | 'lg' | 'summary' | 'batch-summary';
+
+const DRAWER_WIDTHS: Record<SideDrawerSize, string> = {
+  sm: 'sm:max-w-[420px]',
+  md: 'sm:max-w-[480px]',
+  lg: 'sm:max-w-[600px]',
+  summary: 'sm:max-w-[820px]',
+  'batch-summary': 'sm:max-w-[760px]',
+};
+
 export interface SideDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -166,6 +181,8 @@ export interface SideDrawerProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   side?: 'left' | 'right';
+  size?: SideDrawerSize;
+  className?: string;
 }
 
 export function SideDrawer({
@@ -176,21 +193,27 @@ export function SideDrawer({
   children,
   footer,
   side = 'right',
+  size = 'md',
+  className,
 }: SideDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={side} className="p-0">
-        <div className="border-b border-divider px-6 py-4 pr-12">
-          <SheetTitle className="text-base font-semibold text-text-primary">{title}</SheetTitle>
+      <SheetContent side={side} className={cn('p-0', DRAWER_WIDTHS[size], className)}>
+        <div className="shrink-0 border-b border-divider bg-white/75 px-6 py-4 pr-14">
+          <SheetTitle className="text-[17px] font-semibold leading-6 text-text-primary">
+            {title}
+          </SheetTitle>
           {description && (
-            <SheetDescription className="mt-1 text-[13px] text-text-secondary">
+            <SheetDescription className="mt-1 text-[13px] leading-5 text-text-secondary">
               {description}
             </SheetDescription>
           )}
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-5 ims-scroll">{children}</div>
         {footer && (
-          <div className="border-t border-divider px-6 py-4">{footer}</div>
+          <div className="shrink-0 border-t border-divider bg-white/90 px-6 py-4 backdrop-blur-sm">
+            {footer}
+          </div>
         )}
       </SheetContent>
     </Sheet>

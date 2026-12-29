@@ -45,9 +45,9 @@ export function GlobalSearch({ role }: { role: UserRole }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open global search"
-        className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface-subtle/70 px-3 text-[13px] text-text-muted transition-colors hover:border-[#D5DCE3] hover:bg-surface-subtle sm:w-[200px] lg:w-[228px]"
+        className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-white/75 px-3 text-[13px] text-text-muted transition-all duration-150 hover:border-primary/30 hover:bg-white sm:w-[200px] lg:w-[232px]"
       >
-        <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <Search className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden="true" />
         <span className="hidden flex-1 text-left sm:inline">Search...</span>
         <kbd className="hidden rounded-[5px] border border-border bg-white px-1.5 py-0.5 text-[10px] font-medium text-text-muted sm:inline-block">
           Ctrl K

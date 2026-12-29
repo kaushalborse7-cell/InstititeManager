@@ -27,6 +27,7 @@ export interface ApiErrorResponse {
   code: string;
   message: string;
   fieldErrors?: Record<string, string[]>;
+  details?: unknown;
 }
 
 export interface PaginationMeta {

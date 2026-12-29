@@ -15,7 +15,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-invalid={hasError || undefined}
     className={cn(
-      'flex h-10 w-full items-center justify-between gap-2 rounded-control border border-border bg-white px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-60 [&>span]:line-clamp-1',
+      'flex h-10 w-full items-center justify-between gap-2 rounded-control border border-border bg-white/90 px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-all duration-150 hover:border-primary/30 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-60 [&>span]:line-clamp-1',
       hasError && 'border-danger focus:border-danger focus:ring-danger/25',
       className,
     )}

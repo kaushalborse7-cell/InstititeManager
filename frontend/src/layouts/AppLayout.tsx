@@ -14,14 +14,14 @@ export function AppLayout({ role }: { role: UserRole }) {
   const collapsed = useAppStore((s) => s.sidebarCollapsed);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <AppSidebar role={role} />
       <MobileSidebar role={role} />
 
       <div
         className={cn(
           'flex min-h-screen flex-col transition-[padding-left] duration-200',
-          collapsed ? 'lg:pl-[72px]' : 'lg:pl-[240px]',
+          collapsed ? 'lg:pl-[72px]' : 'lg:pl-[244px]',
         )}
       >
         <OfflineBanner />
