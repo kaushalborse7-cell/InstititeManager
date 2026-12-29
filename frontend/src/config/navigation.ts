@@ -1,9 +1,12 @@
 import {
+  AlertTriangle,
   BarChart3,
   BookOpen,
+  CalendarCheck2,
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  Clock,
   FileCheck2,
   FileText,
   GraduationCap,
@@ -14,6 +17,7 @@ import {
   MessageSquare,
   NotebookPen,
   Settings,
+  SlidersHorizontal,
   TrendingUp,
   Upload,
   User,
@@ -38,13 +42,68 @@ export interface NavItemConfig {
 export interface NavGroupConfig {
   id: string;
   label: string;
+  icon?: LucideIcon;
   items: NavItemConfig[];
+}
+
+function buildAttendanceNavItems(basePath: string, prefix: string): NavItemConfig[] {
+  return [
+    {
+      id: `${prefix}-attendance-daily`,
+      label: 'Daily Attendance',
+      path: `${basePath}?tab=daily`,
+      icon: CalendarCheck2,
+      description: 'Sessions, rosters, draft saving, and finalization',
+      keywords: ['attendance', 'daily', 'roster', 'sessions'],
+    },
+    {
+      id: `${prefix}-attendance-register`,
+      label: 'Attendance Register',
+      path: `${basePath}?tab=register`,
+      icon: ClipboardList,
+      description: 'Attendance history, corrections, and summaries',
+      keywords: ['attendance', 'register', 'history', 'correction'],
+    },
+    {
+      id: `${prefix}-attendance-leaves`,
+      label: 'Leave & Exceptions',
+      path: `${basePath}?tab=leaves`,
+      icon: CalendarDays,
+      description: 'Student leave requests and approvals',
+      keywords: ['attendance', 'leave', 'exceptions'],
+    },
+    {
+      id: `${prefix}-attendance-late`,
+      label: 'Late Entries',
+      path: `${basePath}?tab=late`,
+      icon: Clock,
+      description: 'Late arrival recording and summary',
+      keywords: ['attendance', 'late', 'arrival'],
+    },
+    {
+      id: `${prefix}-attendance-alerts`,
+      label: 'Absence Alerts',
+      path: `${basePath}?tab=alerts`,
+      icon: AlertTriangle,
+      description: 'Absence notification status and retries',
+      keywords: ['attendance', 'alerts', 'absence'],
+    },
+    {
+      id: `${prefix}-attendance-rules`,
+      label: 'Attendance Rules',
+      path: `${basePath}?tab=rules`,
+      icon: SlidersHorizontal,
+      description: 'Attendance thresholds, windows, and working days',
+      keywords: ['attendance', 'rules', 'settings'],
+    },
+  ];
 }
 
 export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   {
     id: 'overview',
-    label: 'OVERVIEW',
+    label: 'Overview',
+    icon: LayoutDashboard,
     items: [
       {
         id: 'admin-dashboard',
@@ -58,7 +117,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'people',
-    label: 'PEOPLE',
+    label: 'People',
+    icon: Users,
     items: [
       {
         id: 'admin-admissions',
@@ -91,7 +151,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'finance',
-    label: 'FINANCE',
+    label: 'Finance',
+    icon: IndianRupee,
     items: [
       {
         id: 'admin-fees',
@@ -106,7 +167,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'academics',
-    label: 'ACADEMICS',
+    label: 'Academics',
+    icon: BookOpen,
     items: [
       {
         id: 'admin-batches',
@@ -157,22 +219,17 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'attendance',
-    label: 'ATTENDANCE',
-    items: [
-      {
-        id: 'admin-attendance',
-        label: 'Attendance',
-        path: '/admin/attendance',
-        icon: UserCheck,
-        permission: 'attendance.manage',
-        description: 'Daily and lecture-wise attendance tracking',
-        keywords: ['present', 'absent', 'late'],
-      },
-    ],
+    label: 'Attendance',
+    icon: UserCheck,
+    items: buildAttendanceNavItems('/admin/attendance', 'admin').map((item) => ({
+      ...item,
+      permission: 'attendance.manage' as PermissionKey,
+    })),
   },
   {
     id: 'communication',
-    label: 'COMMUNICATION',
+    label: 'Communication',
+    icon: MessageSquare,
     items: [
       {
         id: 'admin-communication',
@@ -187,7 +244,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'analytics',
-    label: 'ANALYTICS',
+    label: 'Analytics',
+    icon: BarChart3,
     items: [
       {
         id: 'admin-reports',
@@ -202,7 +260,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'system',
-    label: 'SYSTEM',
+    label: 'Settings',
+    icon: Settings,
     items: [
       {
         id: 'admin-settings',
@@ -220,7 +279,8 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
 export const TEACHER_NAVIGATION: NavGroupConfig[] = [
   {
     id: 'overview',
-    label: 'OVERVIEW',
+    label: 'Overview',
+    icon: LayoutDashboard,
     items: [
       {
         id: 'teacher-dashboard',
@@ -233,7 +293,8 @@ export const TEACHER_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'academics',
-    label: 'ACADEMICS',
+    label: 'Academics',
+    icon: BookOpen,
     items: [
       {
         id: 'teacher-batches',
@@ -248,13 +309,6 @@ export const TEACHER_NAVIGATION: NavGroupConfig[] = [
         path: '/teacher/timetable',
         icon: CalendarDays,
         description: 'Personal lecture and exam schedule',
-      },
-      {
-        id: 'teacher-attendance',
-        label: 'Attendance',
-        path: '/teacher/attendance',
-        icon: UserCheck,
-        description: 'Mark and review batch attendance',
       },
       {
         id: 'teacher-materials',
@@ -301,8 +355,15 @@ export const TEACHER_NAVIGATION: NavGroupConfig[] = [
     ],
   },
   {
+    id: 'attendance',
+    label: 'Attendance',
+    icon: UserCheck,
+    items: buildAttendanceNavItems('/teacher/attendance', 'teacher'),
+  },
+  {
     id: 'communication',
-    label: 'COMMUNICATION',
+    label: 'Communication',
+    icon: MessageSquare,
     items: [
       {
         id: 'teacher-notices',
@@ -322,7 +383,8 @@ export const TEACHER_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'personal',
-    label: 'PERSONAL',
+    label: 'Settings',
+    icon: Settings,
     items: [
       {
         id: 'teacher-profile',
@@ -345,7 +407,8 @@ export const TEACHER_NAVIGATION: NavGroupConfig[] = [
 export const STUDENT_NAVIGATION: NavGroupConfig[] = [
   {
     id: 'overview',
-    label: 'OVERVIEW',
+    label: 'Overview',
+    icon: LayoutDashboard,
     items: [
       {
         id: 'student-dashboard',
@@ -358,7 +421,8 @@ export const STUDENT_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'learning',
-    label: 'LEARNING',
+    label: 'Academics',
+    icon: BookOpen,
     items: [
       {
         id: 'student-timetable',
@@ -403,13 +467,6 @@ export const STUDENT_NAVIGATION: NavGroupConfig[] = [
         description: 'Published test and exam results',
       },
       {
-        id: 'student-attendance',
-        label: 'My Attendance',
-        path: '/student/attendance',
-        icon: UserCheck,
-        description: 'Personal attendance summary and history',
-      },
-      {
         id: 'student-performance',
         label: 'My Performance',
         path: '/student/performance',
@@ -426,8 +483,15 @@ export const STUDENT_NAVIGATION: NavGroupConfig[] = [
     ],
   },
   {
+    id: 'attendance',
+    label: 'Attendance',
+    icon: UserCheck,
+    items: buildAttendanceNavItems('/student/attendance', 'student'),
+  },
+  {
     id: 'information',
-    label: 'INFORMATION',
+    label: 'Communication',
+    icon: Megaphone,
     items: [
       {
         id: 'student-notices',
@@ -447,7 +511,8 @@ export const STUDENT_NAVIGATION: NavGroupConfig[] = [
   },
   {
     id: 'personal',
-    label: 'PERSONAL',
+    label: 'Settings',
+    icon: Settings,
     items: [
       {
         id: 'student-profile',

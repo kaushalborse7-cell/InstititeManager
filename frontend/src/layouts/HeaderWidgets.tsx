@@ -36,7 +36,7 @@ export function AcademicYearSelector() {
         aria-label="Select academic year"
         className="hidden h-9 w-[118px] gap-1.5 bg-white px-2.5 text-xs font-medium text-text-secondary md:flex"
       >
-        <Calendar className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+        <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden="true" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end">
@@ -65,7 +65,7 @@ export function NotificationMenu({ role }: { role: UserRole }) {
         <button
           type="button"
           aria-label="Open notifications"
-          className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-primary/85 transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
@@ -129,7 +129,7 @@ export function UserMenu({ role }: { role: UserRole }) {
         <button
           type="button"
           aria-label="Open profile menu"
-          className="inline-flex items-center gap-2.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-2.5 rounded-control px-1.5 py-1 text-left transition-colors hover:bg-primary-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <div className="hidden text-right leading-tight lg:block">
             <p className="max-w-[140px] truncate text-[13px] font-semibold text-text-primary">

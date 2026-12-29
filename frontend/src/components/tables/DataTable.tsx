@@ -298,21 +298,21 @@ export function DataTable<T extends { id: string }>({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-card border border-border bg-white shadow-card',
+        'overflow-hidden rounded-[15px] border border-border bg-[rgba(255,255,255,0.88)] shadow-card backdrop-blur-md',
         className,
       )}
     >
       {toolbar}
       <div className="w-full overflow-x-auto ims-scroll">
         <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-divider bg-surface-subtle/70">
+          <thead className="sticky top-0 z-10">
+            <tr className="border-b border-divider bg-surface-tableHeader">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
                   className={cn(
-                    'whitespace-nowrap px-4 py-3 text-xs font-medium text-text-secondary',
+                    'whitespace-nowrap px-4 py-3.5 text-[13px] font-semibold text-text-secondary',
                     col.align === 'right' && 'text-right',
                     col.align === 'center' && 'text-center',
                     col.className,
@@ -334,12 +334,12 @@ export function DataTable<T extends { id: string }>({
           <tbody className="divide-y divide-divider">
             {data.length > 0 &&
               data.map((row) => (
-                <tr key={row.id} className="transition-colors hover:bg-surface-subtle/40">
+                <tr key={row.id} className="transition-colors duration-150 hover:bg-[#f1f9f5]">
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        'whitespace-nowrap px-4 py-3 text-[13px] text-text-primary',
+                        'whitespace-nowrap px-4 py-3.5 text-[14px] text-text-primary',
                         col.align === 'right' && 'text-right',
                         col.align === 'center' && 'text-center',
                         col.className,

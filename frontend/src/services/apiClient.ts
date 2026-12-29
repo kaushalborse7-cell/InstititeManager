@@ -8,15 +8,37 @@ export function normalizeApiError(error: unknown): ApiErrorResponse {
       code?: string;
       message?: string;
       fieldErrors?: Record<string, string[]>;
+      error?: {
+        code?: string;
+        message?: string;
+        details?: unknown;
+      };
     }>;
+    const data = axiosErr.response?.data;
+    const nestedError = data?.error;
+    const fieldErrors =
+      data?.fieldErrors ??
+      (Array.isArray(nestedError?.details)
+        ? (nestedError.details as Array<{ path?: string; message?: string }>).reduce<
+            Record<string, string[]>
+          >((acc, issue) => {
+            if (issue?.path && issue?.message) {
+              acc[issue.path] = [...(acc[issue.path] ?? []), issue.message];
+            }
+            return acc;
+          }, {})
+        : undefined);
+
     return {
       status: axiosErr.response?.status ?? 0,
-      code: axiosErr.response?.data?.code ?? axiosErr.code ?? 'NETWORK_ERROR',
+      code: nestedError?.code ?? data?.code ?? axiosErr.code ?? 'NETWORK_ERROR',
       message:
-        axiosErr.response?.data?.message ??
+        nestedError?.message ??
+        data?.message ??
         axiosErr.message ??
         'Unable to reach the server. Please try again.',
-      fieldErrors: axiosErr.response?.data?.fieldErrors,
+      fieldErrors: fieldErrors && Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined,
+      details: nestedError?.details,
     };
   }
 

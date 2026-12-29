@@ -1,8 +1,8 @@
 # UI Design System Specification (`UI_LOCK.md`)
 
-> **UI VERSION:** `1.0`  
-> **STATUS:** `LOCKED`  
-> **REFERENCE:** User-provided dashboard screenshot (visually inspected and reconciled below)  
+> **UI VERSION:** `2.0`  
+> **STATUS:** `LOCKED (APPROVED REVISION)`  
+> **REFERENCE:** Approved v2.0 Enterprise Green ERP Enhancement (subtle gradients, glass surfaces, accordion navigation, slide-in drawers)  
 > **APPLIES TO:** All 12 modules, all 3 roles (`ADMIN`, `TEACHER`, `STUDENT`), and all shared components.  
 > **ENFORCEMENT:** Mandatory for every developer and every AI coding assistant.
 
@@ -28,18 +28,27 @@ The Institute Management System must deliver a consistent, trustworthy, daily-us
 - **Dynamic institute branding** (do not copy any reference application's name, logo, dummy data, or branding)
 
 ### Strictly Avoid
-- Excessive gradients
-- Glassmorphism
-- Neon colours
-- Large decorative illustrations
-- Oversized headings
-- Excessive animations
-- Unnecessary cards
-- Excessive rounded corners
+- Heavy glass blur or unreadable transparency
+- Bright neon colours or multiple unrelated icon colours
+- Large decorative illustrations or floating decorative shapes
+- Oversized headings or oversized buttons
+- Excessive/distracting/continuous animations
+- Unnecessary nested cards
+- Excessive shadows
 - Random colour combinations
-- Excessive whitespace
-- Different designs for different modules
 - Generic AI-generated dashboard styling
+- Cartoon illustrations
+
+Maintain usability and contrast as the highest priority.
+
+### Approved v2.0 Visual Enhancements
+- Subtle static light mint-to-white application background gradient
+- Translucent glass-inspired surfaces (`rgba(255,255,255,0.82)` + light backdrop blur + solid fallback)
+- Monochrome green-tinted outline Lucide icons across navigation and controls
+- Collapsible single-open accordion sidebar categories with smooth transitions and vertical guide lines
+- Soft rounded buttons (`10px`), subtle primary green gradient, and `1px` hover lift
+- Right-side slide-in drawers for standard forms, summaries, and advanced filters
+- Glassmorphism notification popups (top-right on desktop, soft red for errors, soft green for success)
 
 ---
 
@@ -47,30 +56,32 @@ The Institute Management System must deliver a consistent, trustworthy, daily-us
 
 > These values are design specifications derived from the visual reference brief, not measured pixel samples. Use darker accessible foreground variants wherever required to meet WCAG contrast on light/pastel surfaces.
 
-| Token Name | Hex Value | Intended Usage |
+| Token Name | Hex / Value | Intended Usage |
 | --- | --- | --- |
-| **Primary Green** | `#176B57` | Primary buttons, active indicators, key highlights |
-| **Primary Hover** | `#115744` | Hover/active state for primary actions and active text accents |
-| **Primary Light** | `#EAF3EF` | Active sidebar item background, subtle brand highlights |
-| **Application BG** | `#F7F9FB` | Main scrollable workspace background |
-| **Sidebar BG** | `#FFFFFF` | Fixed left sidebar surface |
-| **Header BG** | `#FFFFFF` | Top navigation header surface |
-| **Card BG** | `#FFFFFF` | Content cards, tables, modals, drawers |
-| **Primary Text** | `#161B22` | Headings, primary body text, KPI numbers, strong labels |
-| **Secondary Text** | `#59636E` | Descriptions, secondary labels, table secondary values |
-| **Muted Text** | `#68737D` | Helper text, timestamps, sidebar group labels, placeholders |
-| **Border** | `#E8ECEF` | Card borders, input borders, layout dividers |
-| **Divider** | `#EEF1F4` | Subtle internal row/section separators |
-| **Success** | `#16A673` | Positive statuses (active, paid, present, completed) |
-| **Warning** | `#D97706` | Caution statuses (pending, partial, late) |
-| **Danger** | `#DC3545` | Error/destructive statuses (overdue, absent, failed) |
-| **Information** | `#2563EB` | Informational/scheduled statuses |
-| **Purple** | `#7C3AED` | Accent pastel icon/chart category where needed |
-| **Light Green** | `#E8F8F1` | Success badge & KPI icon container background |
-| **Light Blue** | `#EAF2FF` | Info badge & KPI icon container background |
-| **Light Purple** | `#F2ECFF` | Secondary KPI icon/accent container background |
-| **Light Orange** | `#FFF5E5` | Warning badge & KPI icon container background |
-| **Light Red** | `#FDECEC` | Danger badge & KPI icon container background |
+| **Primary Green** | `#146B55` | Primary buttons, active indicators, navigation & control icons |
+| **Primary Dark** | `#0D5141` | Deep brand text, high-contrast foreground accents |
+| **Primary Hover** | `#105B49` | Hover/active state for primary actions |
+| **Primary Light** | `#E8F5EF` | Active sidebar item background, subtle brand highlights |
+| **Primary Soft** | `#F1F9F5` | Table row hover, subtle interactive tint |
+| **Primary Gradient** | `linear-gradient(135deg, #19765E 0%, #105A48 100%)` | Primary action buttons |
+| **Application BG** | `#F5F8F7` (gradient overlay) | Main scrollable workspace background |
+| **Secondary BG** | `#F8FAFB` | Gradient midpoint and neutral surfaces |
+| **Sidebar BG** | `rgba(255,255,255,0.84)` | Translucent left sidebar surface with light blur |
+| **Header BG** | `rgba(255,255,255,0.82)` | Translucent top navigation header surface |
+| **Card BG** | `#FFFFFF` | Content cards, modals, drawers |
+| **Glass Surface** | `rgba(255,255,255,0.82)` | Glass-inspired containers and tables |
+| **Glass Border** | `rgba(255,255,255,0.85)` | Subtle translucent inner edge |
+| **Primary Text** | `#17231F` | Headings, primary body text, KPI numbers, strong labels |
+| **Secondary Text** | `#52615B` | Descriptions, secondary labels, table secondary values |
+| **Muted Text** | `#65756E` | Helper text, timestamps, placeholders |
+| **Border** | `#DFE8E3` | Card borders, input borders, layout dividers |
+| **Divider** | `#E7EEEA` | Subtle internal row/section separators |
+| **Success** | `#157456` | Positive statuses (active, paid, present, completed) |
+| **Warning** | `#B76A12` | Caution statuses (pending, partial, late) |
+| **Danger** | `#C93636` | Error/destructive statuses (overdue, absent, failed) |
+| **Danger Background** | `#FFF1F1` | Soft red alert/badge container |
+| **Glass Error BG** | `rgba(255,238,238,0.94)` | Red glassmorphism error popup surface |
+| **Glass Error Text** | `#991B1B` | High-contrast error popup foreground |
 
 ### Colour Governance Rules
 - All colours must be managed through **central CSS variables and design tokens** (implemented in `frontend/src/styles/` during Phase 1).
@@ -117,16 +128,17 @@ Maintain readable, balanced line heights across all text sizes.
 
 | Property | Value |
 | --- | --- |
-| **Sidebar Width (Expanded)** | `240px` |
+| **Sidebar Width (Expanded)** | `244px` |
 | **Sidebar Width (Collapsed)** | `72px` |
 | **Header Height** | `64px` |
 | **Page Padding** | `24px` |
 | **Card Padding** | `20px` |
 | **Card Gap** | `16px` |
 | **Section Gap** | `24px` |
-| **Card Border Radius** | `12px` |
-| **Button Border Radius** | `8px` |
-| **Input Border Radius** | `8px` |
+| **Card Border Radius** | `14px` |
+| **Table Border Radius** | `15px` |
+| **Button Border Radius** | `10px` |
+| **Input Border Radius** | `10px` |
 | **Border Width** | `1px` |
 
 ### Spacing Scale
@@ -415,9 +427,13 @@ All tables across all 12 modules must follow one central design (`DataTable`):
 ## 10.15 UI Change Control
 
 ```text
-UI VERSION: 1.0
-STATUS: LOCKED
-REFERENCE: Attached dashboard screenshot
+UI VERSION: 2.0
+STATUS: LOCKED (APPROVED REVISION)
+SCOPE: Green monochrome icon system, subtle gradient background, glass-inspired
+       surfaces, glass notification popups, collapsible accordion sidebar groups,
+       rounded button styling (10px) with subtle hover lift, right-side drawer
+       forms & summary drawers, expandable/drawer advanced filters, and table
+       readability standards (46–52px row height, sticky headers, tabular numbers).
 ```
 
 No developer or AI coding assistant may independently change:
