@@ -1,8 +1,10 @@
 # Frontend Architecture & Developer Guide
 
-> **Status:** Phase 1 — Shared Frontend Foundation Implemented  
+> **Status:** Active Module Implementation — UI Lock v2.0 + Modules 07, 08 & 09 Integrated  
 > **Mandatory Reading:** Before writing any frontend code, read the [Root README](../README.md), this file, and [`UI_LOCK.md`](./UI_LOCK.md).  
 > **Quick Commands (from repo root):** `npm install` · `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run test` · `npm run test:e2e`.  
+> **Local API Setup:** Create `frontend/.env.local` with `VITE_API_BASE_URL=http://127.0.0.1:8787` and apply local D1 migrations (`npx wrangler d1 migrations apply DB --config wrangler.jsonc --persist-to .wrangler/state --local`).  
+> **Implemented Modules:** Module 07 (`attendance/`, 17 APIs), Module 08 (`learning/`, 37 APIs), Module 09 (`examinations/`, 24 APIs).  
 > **Dev Preview Routes (excluded from production):** `/login` (role preview buttons) and `/dev/ui-kit` (component showcase).
 
 ---
@@ -482,6 +484,6 @@ Then:
 
 ## 30. Mandatory `UI_LOCK.md` Compliance
 
-[`frontend/UI_LOCK.md`](./UI_LOCK.md) is **STATUS: LOCKED (UI VERSION: 1.0)**.
+[`frontend/UI_LOCK.md`](./UI_LOCK.md) is **STATUS: LOCKED (UI VERSION: 2.0)**.
 
 Every frontend developer and AI coding assistant must comply with every rule inside `UI_LOCK.md`, including color tokens, typography, layout dimensions, sidebar/header structure, button/form/table patterns, modal/drawer rules, responsive breakpoints, and the shared component registry. No module may override global design tokens or introduce custom themes without formal team approval and a version update in `UI_LOCK.md`.
