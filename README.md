@@ -1,8 +1,8 @@
 # Institute Management System
 
-> **Project Phase:** Phase 1 — Shared Frontend Foundation & Design System  
-> **Status:** Shared UI, application shell, role dashboards, and 12 module landing shells are implemented. Backend APIs, database schemas, real authentication, and module business logic are pending.  
-> **Quick Links:** [Frontend Architecture Guide](./frontend/README.md) · [Locked UI Design System (`UI_LOCK.md`)](./frontend/UI_LOCK.md) · [Frontend Development Guide](./docs/FRONTEND_DEVELOPMENT.md) · [Component Registry](./docs/COMPONENT_REGISTRY.md) · [Module Integration Guide](./docs/MODULE_INTEGRATION.md) · [Team Workflow](./docs/TEAM_WORKFLOW.md) · [Environment Template](./.env.example)
+> **Project Phase:** Active Module Implementation — Modules 07, 08 & 09 Complete (UI Lock v2.0)  
+> **Status:** Shared frontend shell (UI Lock v2.0), Cloudflare Workers + D1 backend, and full-stack implementations for **Module 07 (Attendance — 17 endpoints)**, **Module 08 (Learning — 37 endpoints)**, and **Module 09 (Examinations — 24 endpoints)** are implemented. Remaining modules (01–06, 10–12) have frontend landing shells and D1 schema migrations ready.  
+> **Quick Links:** [Frontend Architecture Guide](./frontend/README.md) · [Backend API Guide](./backend/README.md) · [Database Guide](./database/README.md) · [Locked UI Design System (`UI_LOCK.md` v2.0)](./frontend/UI_LOCK.md) · [Frontend Development Guide](./docs/FRONTEND_DEVELOPMENT.md) · [Component Registry](./docs/COMPONENT_REGISTRY.md) · [Module Integration Guide](./docs/MODULE_INTEGRATION.md) · [Team Workflow](./docs/TEAM_WORKFLOW.md) · [Environment Template](./.env.example)
 
 ---
 
@@ -124,9 +124,9 @@ All modules below are currently **Planned (Not Started)**.
 | 04 | Staff & Teacher Management | `staff/` | Team A (Gunesh & Tofik) | Planned |
 | 05 | Batch & Class Management | `batches/` | Team A (Gunesh & Tofik) | Planned |
 | 06 | Timetable & Scheduling | `timetable/` | Team A (Gunesh & Tofik) | Planned |
-| 07 | Attendance Management | `attendance/` | Team B (Kaushal & Viraj) | Planned |
-| 08 | Learning Management | `learning/` | Team B (Kaushal & Viraj) | Planned |
-| 09 | Examination Management | `examinations/` | Team B (Kaushal & Viraj) | Planned |
+| 07 | Attendance Management | `attendance/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 17 APIs) |
+| 08 | Learning Management | `learning/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 37 APIs) |
+| 09 | Examination Management | `examinations/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 24 APIs) |
 | 10 | Performance Analysis | `performance/` | Team B (Kaushal & Viraj) | Planned |
 | 11 | Communication Management | `communication/` | Team B (Kaushal & Viraj) | Planned |
 | 12 | Reports & Analytics | `reports/` | Team B (Kaushal & Viraj) | Planned |
@@ -756,23 +756,33 @@ The core Institute Management System must remain **100% functional without the A
 
 ## 28. Current Development Status
 
-**Current Phase:** Phase 1 — Shared Frontend Foundation & Design System  
+**Current Phase:** Active Module Implementation — Modules 07, 08 & 09 Complete (UI Lock v2.0)
 
-**Implemented (Frontend Foundation):**
-- npm workspace root configured with working commands: `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:e2e`.
-- React + TypeScript + Vite + Tailwind CSS + shadcn/ui/Radix primitives + Lucide React + React Router + TanStack Query + Zustand + React Hook Form + Zod + Recharts + Axios + date-fns + Sonner.
-- Centralized dynamic branding (`frontend/src/config/branding.ts`), locked CSS design tokens (`frontend/src/styles/index.css`), and shared component library (`frontend/src/components/`).
-- Shared `AppLayout` / `AppSidebar` / `AppHeader` / `GlobalSearch` (`Ctrl+K`) shell across Admin, Teacher, and Student portals.
-- `/login` page with RHF + Zod validation and **development-only** preview launcher (`import.meta.env.DEV`).
-- Admin, Teacher, and Student dashboards using honest empty states (`—`, zero fabricated data).
-- All 12 module landing page shells inside their isolated `frontend/src/modules/<name>/` directories, each with a `README.md` and `index.ts`.
-- Role-aware Settings and Profile page structures, `403`/`404` error pages, and dev-only `/dev/ui-kit` component showcase.
-- Shared developer documentation in [`docs/`](./docs/FRONTEND_DEVELOPMENT.md).
+**Implemented:**
+- npm workspace monorepo (`frontend/`, `backend/`, `database/`) with Cloudflare Workers + D1 (`wrangler.jsonc`, `database/d1/migrations/000–021`).
+- React 18 + TypeScript + Vite + Tailwind CSS + Radix/shadcn-style primitives + Lucide React + React Router + TanStack Query + Zustand + React Hook Form + Zod + Recharts + Axios + date-fns + Sonner.
+- UI Lock v2.0 design system ([`frontend/UI_LOCK.md`](./frontend/UI_LOCK.md)): soft green monochrome identity, subtle mint gradient background, accordion sidebar navigation, glass surfaces/tables/drawers/notifications, filter drawers & removable chips.
+- Shared `AppLayout`, `AppSidebar`, `AppHeader`, `GlobalSearch` (`Ctrl+K`), `/login` with development preview buttons, role dashboards, Settings/Profile shells, and 12 isolated module folders.
+- **Module 07 — Attendance Management:** 17 backend endpoints (`/api/v1/attendance/*`) + frontend with Daily Attendance, Attendance Register (with Student/Batch Summary drawers), Leave & Exceptions, Late Entries, Absence Alerts, and Attendance Rules.
+- **Module 08 — Learning Management:** 37 backend endpoints (`/api/v1/lms/*`) + frontend with Study Materials, Homework & Submissions, Student Learning Feed, Doubts & Replies, and Syllabus Progress.
+- **Module 09 — Examination Management:** 24 backend endpoints (`/api/v1/exams/*`) + frontend with Examinations, Exam Types, Subject Scheduling, Candidates, Question Bank/Papers, Marks Entry (`scored`/`absent`/`exempted`), Results Preview/Report Cards, and Grading Rules.
 
-**Pending (Future Phases):**
-- Real backend authentication, database schemas, and REST APIs (Phases 2–3).
-- Individual module business logic, forms, calculations, WhatsApp integration, and report exports (Phases 4–7).
-- Production deployment and optional AI service (Phases 8–10).
+**Local Development & Migrations (Windows PowerShell):**
+```powershell
+# 1. Apply local D1 migrations (000–021) — required after pulling new migrations
+npx wrangler d1 migrations apply DB --config wrangler.jsonc --persist-to .wrangler/state --local
+
+# 2. Start backend API (http://127.0.0.1:8787)
+npx wrangler dev backend/src/index.ts --config wrangler.jsonc --persist-to .wrangler/state --local --ip 127.0.0.1 --port 8787
+
+# 3. Configure frontend/.env.local with VITE_API_BASE_URL=http://127.0.0.1:8787 and start frontend (http://127.0.0.1:5173)
+npm run dev
+```
+
+**Pending:**
+- Business logic & API endpoints for Modules 01–06 and 10–12 (D1 tables/views already exist in `000`–`018`).
+- Master-data lookup endpoints (batches, subjects, courses, rooms, teachers, students).
+- Live Firebase Authentication (`AUTH_REQUIRED=true`), Razorpay payments, WhatsApp outbound delivery (currently disabled), production deployment, and optional AI service.
 
 ---
 
