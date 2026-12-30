@@ -1,0 +1,25 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.statsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.statChip {
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-glass-bg);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.statChip strong {
+  color: var(--color-primary-dark);
+  font-variant-numeric: tabular-nums;
+}
