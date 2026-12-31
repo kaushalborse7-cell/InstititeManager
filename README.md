@@ -1,7 +1,7 @@
 # Institute Management System
 
 > **Project Phase:** Active Module Implementation — Modules 07, 08 & 09 Complete (UI Lock v2.0)  
-> **Status:** Shared frontend shell (UI Lock v2.0), Cloudflare Workers + D1 backend, and full-stack implementations for **Module 07 (Attendance — 17 endpoints)**, **Module 08 (Learning — 37 endpoints)**, and **Module 09 (Examinations — 24 endpoints)** are implemented. **Module 10 (Performance Analysis — 18 read-only endpoints)** and **Module 12 (Reports & Analytics — 36 endpoints + native PDF/XLSX exports)** backends are implemented (frontend landing shells pending). Remaining modules (01–06, 11) have frontend landing shells and D1 schema migrations ready.  
+> **Status:** Shared frontend shell (UI Lock v2.0), Cloudflare Workers + D1 backend, and full-stack implementations for **Module 07 (Attendance — 17 endpoints)**, **Module 08 (Learning — 37 endpoints)**, and **Module 09 (Examinations — 24 endpoints)** are implemented. **Module 10 (Performance Analysis — 18 read-only endpoints)**, **Module 11 (Communication Management — 53 endpoints, Manual WhatsApp Click-to-Chat)**, and **Module 12 (Reports & Analytics — 36 APIs + native PDF/XLSX exports)** backends are implemented (frontend landing shells pending). Remaining modules (01–06) have frontend landing shells and D1 schema migrations ready.  
 > **Quick Links:** [Frontend Architecture Guide](./frontend/README.md) · [Backend API Guide](./backend/README.md) · [Database Guide](./database/README.md) · [Locked UI Design System (`UI_LOCK.md` v2.0)](./frontend/UI_LOCK.md) · [Frontend Development Guide](./docs/FRONTEND_DEVELOPMENT.md) · [Component Registry](./docs/COMPONENT_REGISTRY.md) · [Module Integration Guide](./docs/MODULE_INTEGRATION.md) · [Team Workflow](./docs/TEAM_WORKFLOW.md) · [Environment Template](./.env.example)
 
 ---
@@ -128,7 +128,7 @@ All modules below are currently **Planned (Not Started)**.
 | 08 | Learning Management | `learning/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 37 APIs) |
 | 09 | Examination Management | `examinations/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 24 APIs) |
 | 10 | Performance Analysis | `performance/` | Team B (Kaushal & Viraj) | **Backend Implemented** (18 APIs; FE shell pending) |
-| 11 | Communication Management | `communication/` | Team B (Kaushal & Viraj) | Planned |
+| 11 | Communication Management | `communication/` | Team B (Kaushal & Viraj) | **Backend Implemented** (53 APIs, Manual WhatsApp; FE shell pending) |
 | 12 | Reports & Analytics | `reports/` | Team B (Kaushal & Viraj) | **Backend Implemented** (36 APIs + PDF/XLSX; FE shell pending) |
 
 ---

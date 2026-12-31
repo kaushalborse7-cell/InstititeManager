@@ -2,6 +2,7 @@ import ports from '../../config/ports.json';
 import { jsonOk, Router, type Env } from './core';
 import { registerAdmissionsRoutes } from './modules/admissions/routes';
 import { registerAttendanceRoutes } from './modules/attendance/routes';
+import { registerCommunicationRoutes } from './modules/communication/routes';
 import { registerExaminationRoutes } from './modules/examinations/routes';
 import { registerLearningRoutes } from './modules/learning/routes';
 import { registerPerformanceRoutes } from './modules/performance/routes';
@@ -139,6 +140,59 @@ router.get(
         'POST /api/v1/reports/exports',
         'GET /api/v1/reports/exports',
         'GET /api/v1/reports/exports/:exportId',
+        'GET /api/v1/communication/summary',
+        'GET /api/v1/communication/queue',
+        'GET /api/v1/communication/queue/summary',
+        'POST /api/v1/communication/messages',
+        'GET /api/v1/communication/messages/:messageId',
+        'POST /api/v1/communication/messages/:messageId/preview',
+        'POST /api/v1/communication/messages/:messageId/whatsapp-link',
+        'POST /api/v1/communication/messages/:messageId/confirm-sent',
+        'POST /api/v1/communication/messages/:messageId/skip',
+        'POST /api/v1/communication/messages/:messageId/fail',
+        'POST /api/v1/communication/messages/:messageId/retry',
+        'POST /api/v1/communication/messages/:messageId/cancel',
+        'GET /api/v1/communication/attendance-alerts',
+        'GET /api/v1/communication/result-notifications',
+        'GET /api/v1/communication/fee-reminders',
+        'POST /api/v1/communication/fee-reminders',
+        'GET /api/v1/communication/notices',
+        'POST /api/v1/communication/notices',
+        'GET /api/v1/communication/notices/:noticeId',
+        'PUT /api/v1/communication/notices/:noticeId',
+        'POST /api/v1/communication/notices/:noticeId/publish',
+        'POST /api/v1/communication/notices/:noticeId/archive',
+        'GET /api/v1/communication/notices/:noticeId/recipients',
+        'GET /api/v1/communication/notices/:noticeId/progress',
+        'GET /api/v1/communication/notices/:noticeId/next-recipient',
+        'GET /api/v1/communication/templates',
+        'POST /api/v1/communication/templates',
+        'GET /api/v1/communication/templates/:templateId',
+        'PUT /api/v1/communication/templates/:templateId',
+        'POST /api/v1/communication/templates/:templateId/preview',
+        'GET /api/v1/communication/ptm',
+        'POST /api/v1/communication/ptm',
+        'GET /api/v1/communication/ptm/:ptmId',
+        'PUT /api/v1/communication/ptm/:ptmId',
+        'POST /api/v1/communication/ptm/:ptmId/cancel',
+        'GET /api/v1/communication/ptm/:ptmId/slots',
+        'POST /api/v1/communication/ptm/:ptmId/slots',
+        'POST /api/v1/communication/ptm/:ptmId/generate-slots',
+        'GET /api/v1/communication/ptm/:ptmId/bookings',
+        'POST /api/v1/communication/ptm/bookings',
+        'PATCH /api/v1/communication/ptm/bookings/:bookingId/reschedule',
+        'POST /api/v1/communication/ptm/bookings/:bookingId/cancel',
+        'POST /api/v1/communication/ptm/bookings/:bookingId/complete',
+        'GET /api/v1/communication/reminders',
+        'POST /api/v1/communication/reminders',
+        'PATCH /api/v1/communication/reminders/:reminderId',
+        'POST /api/v1/communication/reminders/:reminderId/cancel',
+        'GET /api/v1/communication/history',
+        'GET /api/v1/communication/history/:notificationId',
+        'GET /api/v1/communication/inbox',
+        'GET /api/v1/communication/inbox/unread-count',
+        'PATCH /api/v1/communication/inbox/:notificationId/read',
+        'PATCH /api/v1/communication/inbox/read-all',
       ],
     }),
   true,
@@ -162,6 +216,7 @@ registerLearningRoutes(router);
 registerExaminationRoutes(router);
 registerPerformanceRoutes(router);
 registerReportsRoutes(router);
+registerCommunicationRoutes(router);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

@@ -195,8 +195,8 @@ The database includes the following:
 
 | Component | Quantity |
 |---|---:|
-| Application tables | 87 |
-| Migration files | 22 (`000`–`021`) |
+| Application tables | 88 |
+| Migration files | 23 (`000`–`022`) |
 | Reporting views | 13 |
 | Dummy records | Approximately 25,594 |
 
