@@ -1,5 +1,6 @@
 import ports from '../../config/ports.json';
 import { jsonOk, Router, type Env } from './core';
+import { registerAdmissionsRoutes } from './modules/admissions/routes';
 import { registerAttendanceRoutes } from './modules/attendance/routes';
 import { registerExaminationRoutes } from './modules/examinations/routes';
 import { registerLearningRoutes } from './modules/learning/routes';
@@ -18,6 +19,38 @@ router.get(
       authMode: 'local-dev-default (set AUTH_REQUIRED=true for Firebase)',
       endpoints: [
         'GET /api/v1/health',
+        'GET /api/v1/admissions/overview',
+        'GET /api/v1/admissions/enquiries',
+        'POST /api/v1/admissions/enquiries',
+        'GET /api/v1/admissions/enquiries/:enquiryId',
+        'PATCH /api/v1/admissions/enquiries/:enquiryId',
+        'DELETE /api/v1/admissions/enquiries/:enquiryId',
+        'GET /api/v1/admissions/followups',
+        'POST /api/v1/admissions/enquiries/:enquiryId/followups',
+        'PATCH /api/v1/admissions/followups/:followupId',
+        'GET /api/v1/admissions/demos',
+        'POST /api/v1/admissions/demos',
+        'PATCH /api/v1/admissions/demos/:demoId',
+        'GET /api/v1/admissions/registrations',
+        'POST /api/v1/admissions/registrations',
+        'GET /api/v1/admissions/registrations/:studentId',
+        'PATCH /api/v1/admissions/registrations/:studentId',
+        'POST /api/v1/admissions/registrations/:studentId/guardians',
+        'PATCH /api/v1/admissions/registrations/:studentId/guardians/:guardianId',
+        'GET /api/v1/admissions/forms',
+        'POST /api/v1/admissions/forms',
+        'GET /api/v1/admissions/forms/:admissionId',
+        'PATCH /api/v1/admissions/forms/:admissionId',
+        'GET /api/v1/admissions/students/:studentId/documents',
+        'POST /api/v1/admissions/students/:studentId/documents',
+        'DELETE /api/v1/admissions/documents/:documentId',
+        'GET /api/v1/admissions/batches/availability',
+        'GET /api/v1/admissions/enrollments',
+        'POST /api/v1/admissions/enrollments',
+        'POST /api/v1/admissions/enrollments/:enrollmentId/transfer',
+        'PATCH /api/v1/admissions/enrollments/:enrollmentId/status',
+        'POST /api/v1/admissions/:admissionId/confirm',
+        'GET /api/v1/admissions/:admissionId/audit-logs',
         'GET /api/v1/attendance/sessions',
         'GET /api/v1/attendance/sessions/:sessionId/roster',
         'POST /api/v1/attendance/sessions',
@@ -123,6 +156,7 @@ router.get(
   true,
 );
 
+registerAdmissionsRoutes(router);
 registerAttendanceRoutes(router);
 registerLearningRoutes(router);
 registerExaminationRoutes(router);
