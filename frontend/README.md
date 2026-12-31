@@ -4,7 +4,7 @@
 > **Mandatory Reading:** Before writing any frontend code, read the [Root README](../README.md), this file, and [`UI_LOCK.md`](./UI_LOCK.md).  
 > **Quick Commands (from repo root):** `npm install` · `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run test` · `npm run test:e2e`.  
 > **Local API Setup:** Create `frontend/.env.local` with `VITE_API_BASE_URL=http://127.0.0.1:8787` and apply local D1 migrations (`npx wrangler d1 migrations apply DB --config wrangler.jsonc --persist-to .wrangler/state --local`).  
-> **Implemented Modules:** Module 07 (`attendance/`, 17 APIs), Module 08 (`learning/`, 37 APIs), Module 09 (`examinations/`, 24 APIs).  
+> **Implemented Modules:** Module 07 (`attendance/`, 17 APIs), Module 08 (`learning/`, 37 APIs), Module 09 (`examinations/`, 24 APIs). Module 10 (`performance/`, 18 read-only APIs) and Module 12 (`reports/`, 36 APIs + PDF/XLSX exports) backends are ready; frontend landing shells pending.  
 > **Dev Preview Routes (excluded from production):** `/login` (role preview buttons) and `/dev/ui-kit` (component showcase).
 
 ---

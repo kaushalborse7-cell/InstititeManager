@@ -196,7 +196,7 @@ The database includes the following:
 | Component | Quantity |
 |---|---:|
 | Application tables | 87 |
-| Migration files | 19 |
+| Migration files | 22 (`000`–`021`) |
 | Reporting views | 13 |
 | Dummy records | Approximately 25,594 |
 
@@ -475,7 +475,7 @@ Never commit:
 | Database dummy data | Completed |
 | Local database setup | Available |
 | Cloudflare shared development database | Available |
-| Backend APIs | Pending |
+| Backend APIs | Modules 07–10 & 12 implemented (Attendance 17, LMS 37, Examinations 24, Performance 18, Reports 36 + PDF/XLSX) |
 | Firebase Authentication | Pending |
 | Frontend API integration | Pending |
 | Razorpay integration | Pending |

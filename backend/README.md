@@ -29,6 +29,20 @@ backend/
             ├── repository.ts     # Parameterized D1 SQL & DB.batch writes
             ├── schemas.ts        # Zod request/query validation
             └── types.ts          # Examination DTOs & domain types
+        └── performance/          # Module 10 — Performance Analysis (18 read-only endpoints)
+            ├── routes.ts         # HTTP route bindings (/api/v1/performance/...)
+            ├── service.ts        # Calculations, comparisons, trends, ranking, RBAC
+            ├── repository.ts     # Parameterized read-only D1 queries (no Cartesian joins)
+            ├── schemas.ts        # Zod filter, date, comparison & pagination validation
+            └── types.ts          # Performance analytics DTOs & domain types
+        └── reports/              # Module 12 — Reports & Analytics (36 endpoints + PDF/XLSX)
+            ├── routes.ts         # HTTP route bindings (/api/v1/reports/...)
+            ├── service.ts        # Fee/attendance/exam/academic/dashboard/export orchestration
+            ├── repository.ts     # Parameterized D1 queries + saved_reports/report_exports
+            ├── schemas.ts        # Zod filters, date presets, saved report & export schemas
+            ├── types.ts          # Report, dashboard & export DTOs
+            ├── pdf.ts            # Zero-dependency Workers-native PDF 1.4 generator
+            └── excel.ts          # Zero-dependency Workers-native OpenXML (.xlsx) generator
 ```
 
 ## Running Locally
@@ -86,6 +100,69 @@ Invoke-RestMethod "http://127.0.0.1:8787/api/v1/lms/materials?limit=5"
 # List examination types and exams (Module 09)
 Invoke-RestMethod "http://127.0.0.1:8787/api/v1/exams/types"
 Invoke-RestMethod "http://127.0.0.1:8787/api/v1/exams?limit=5"
+
+# Module 10 — Performance Analysis (Admin, Teacher, Student)
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/performance/students/1/overview"
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/performance/students/1/attendance-trends?period=monthly&attendanceMode=separate"
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/performance/batches/1/overview"
+Invoke-RestMethod -Headers @{ "X-Dev-User-Id" = "2" } "http://127.0.0.1:8787/api/v1/performance/batches"
+Invoke-RestMethod -Headers @{ "X-Dev-User-Id" = "5" } "http://127.0.0.1:8787/api/v1/performance/me"
+```
+
+## Module 10 — Performance Analysis (`/api/v1/performance`)
+
+All 18 endpoints are **read-only (`GET`)** and consume existing published examination results, submitted non-future attendance sessions, homework submissions, grading/performance rules, goals, and remarks without creating new tables or migrations.
+
+### Endpoints & Role Permissions
+
+| Method | Endpoint | Allowed Roles | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/v1/performance/me` | `STUDENT` | Authenticated student's own progress overview |
+| GET | `/api/v1/performance/students` | `ADMIN`, `TEACHER` | Paginated, sortable, searchable student summary list |
+| GET | `/api/v1/performance/students/:studentId/overview` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Student progress overview, goals & rule indicators |
+| GET | `/api/v1/performance/students/:studentId/subjects` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Subject-wise performance & strongest/weakest subjects |
+| GET | `/api/v1/performance/students/:studentId/subjects/:subjectId` | `ADMIN`, `TEACHER` (assigned), `STUDENT` (self) | Single subject drilldown with exam breakdown & attendance |
+| GET | `/api/v1/performance/students/:studentId/comparisons` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Normalised exam comparisons (pp delta) |
+| GET | `/api/v1/performance/students/:studentId/attendance-trends` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Daily/weekly/monthly trends (`lecture` & `daily` separate) |
+| GET | `/api/v1/performance/students/:studentId/score-analysis` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Weighted %, mean %, median %, distributions, grading check |
+| GET | `/api/v1/performance/students/:studentId/history` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Paginated chart-ready chronological history |
+| GET | `/api/v1/performance/students/:studentId/progress-report` | `ADMIN`, `TEACHER`, `STUDENT` (self) | Structured report JSON (hides staff indicators for students) |
+| GET | `/api/v1/performance/batches` | `ADMIN`, `TEACHER` | Paginated authorized batch summary list |
+| GET | `/api/v1/performance/batches/:batchId/overview` | `ADMIN`, `TEACHER` (assigned) | Batch overview, counts, scores, subjects & exams |
+| GET | `/api/v1/performance/batches/:batchId/students` | `ADMIN`, `TEACHER` (assigned) | Paginated student rows with tie-aware competition ranking |
+| GET | `/api/v1/performance/batches/:batchId/subjects` | `ADMIN`, `TEACHER` (assigned) | Batch subject-wise summary |
+| GET | `/api/v1/performance/batches/:batchId/comparisons` | `ADMIN`, `TEACHER` (assigned) | Batch exam comparison |
+| GET | `/api/v1/performance/batches/:batchId/attendance-trends` | `ADMIN`, `TEACHER` (assigned) | Batch daily/weekly/monthly attendance trends |
+| GET | `/api/v1/performance/batches/:batchId/score-analysis` | `ADMIN`, `TEACHER` (assigned) | Batch score analysis & distributions |
+| GET | `/api/v1/performance/batches/:batchId/progress-report` | `ADMIN`, `TEACHER` (assigned) | Structured batch progress report JSON |
+
+### Key Calculation Rules
+- **Published exams only:** Latest `result_publications` version per `exam_subject_id` where `status = 'published'` and `release_at <= nowUtcIso()`; cancelled exams excluded.
+- **Weighted vs arithmetic mean:** `weightedOverallPercent = sum(marks * weightage) / sum(max_marks * weightage) * 100`; `arithmeticMeanPercent` averages individual normalised subject percentages; `medianPercent` uses sorted scored percentages.
+- **Absent / exempted / pending:** `absent` counts as fail (never `0` marks); `exempted` and `pending` are excluded from scored averages.
+- **Grading config safeguard:** Detects misconfigurations such as migration `021`'s default `is_passing = 1` on grade `F`, returns `gradingConfig: { isConsistent: false, warnings }`, and uses authoritative `marks >= pass_marks` for pass/fail counts.
+- **Attendance separation:** `lecture` and standalone `daily` sessions are returned in separate buckets to avoid double-counting. `late` counts as attended; `leave` is excluded from denominator; `0` eligible sessions returns `null`.
+- **Supported filters:** `enrollmentId`, `batchId`, `subjectId`, `examId`, `compareExamId`, `examTypeId`, `academicYearId`, `dateFrom` / `dateTo` (`YYYY-MM-DD`), `period` (`daily|weekly|monthly`), `attendanceMode` (`lecture|daily|separate`), `entryType` (`all|examination|attendance|homework`), `search`, `page`, `limit` (max `100`), `sortBy`, `sortOrder`.
+
+# Quick verification commands above remain valid alongside:
+# Module 12 — Reports & Analytics
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/reports/fees/collections/summary"
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/reports/fees/outstanding/aging"
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/reports/dashboard/admin"
+Invoke-WebRequest -Method POST -Uri "http://127.0.0.1:8787/api/v1/reports/exports" -ContentType "application/json" -Body '{"reportKey":"fee-collection","format":"pdf","filters":{}}' -OutFile "Fee-Collection.pdf"
+```
+
+## Module 12 — Reports & Analytics (`/api/v1/reports`)
+
+36 endpoints covering Fee Collections, Outstanding Fees & Aging, Attendance Reports, Examination Reports, Academic/Homework/Syllabus Reports, Student/Batch/Teacher Reports, Role Dashboards, Saved Reports CRUD (`saved_reports`), and genuine immediate binary **PDF (`.pdf`)** & **Excel (`.xlsx`)** exports (`report_exports`).
+
+- **Zero-dependency Worker-native exports:** `pdf.ts` generates A4 PDF 1.4 documents (multi-page, repeated headers, summary cards, totals, page numbers, institute footer; currency rendered as `Rs. X,XX,XXX.XX` for safe Type 1 Helvetica encoding). `excel.ts` generates ECMA-376 OpenXML `.xlsx` workbooks (`Summary`, `Detailed Records`, `Applied Filters`, bold green headers, auto-filter, frozen row, numeric/currency/percent formats, formula-injection neutralization).
+- **Financial accuracy:** All monetary values stay in **integer paise** (`netCollectionPaise = grossConfirmedPaise - confirmedRefundPaise`), pending/failed transactions excluded, allocations pre-aggregated per payment (zero duplication), discounts never double-deducted.
+- **Export limits & storage:** Immediate binary downloads with `MAX_EXPORT_ROWS = 5000` (returns `413 EXPORT_LIMIT_EXCEEDED` instead of truncating). Persistent R2 storage is not configured, so `report_exports.object_key` is `null` and `downloadAvailable` is `false`.
+- **RBAC:** `ADMIN` accesses all fee/teacher/admin dashboard reports; `TEACHER` accesses assigned academic/batch/student/own-teacher reports (never financial totals); `STUDENT` accesses own progress, published exams, attendance, own fee summary, and student dashboard.
+
+```powershell
+# PowerShell snippet marker retained for readability
 ```
 
 ## Typecheck
