@@ -1,7 +1,7 @@
 # Institute Management System
 
 > **Project Phase:** Active Module Implementation — Modules 07, 08 & 09 Complete (UI Lock v2.0)  
-> **Status:** Shared frontend shell (UI Lock v2.0), Cloudflare Workers + D1 backend, and full-stack implementations for **Module 07 (Attendance — 17 endpoints)**, **Module 08 (Learning — 37 endpoints)**, and **Module 09 (Examinations — 24 endpoints)** are implemented. Remaining modules (01–06, 10–12) have frontend landing shells and D1 schema migrations ready.  
+> **Status:** Shared frontend shell (UI Lock v2.0), Cloudflare Workers + D1 backend, and full-stack implementations for **Module 07 (Attendance — 17 endpoints)**, **Module 08 (Learning — 37 endpoints)**, and **Module 09 (Examinations — 24 endpoints)** are implemented. **Module 10 (Performance Analysis — 18 read-only endpoints)** and **Module 12 (Reports & Analytics — 36 endpoints + native PDF/XLSX exports)** backends are implemented (frontend landing shells pending). Remaining modules (01–06, 11) have frontend landing shells and D1 schema migrations ready.  
 > **Quick Links:** [Frontend Architecture Guide](./frontend/README.md) · [Backend API Guide](./backend/README.md) · [Database Guide](./database/README.md) · [Locked UI Design System (`UI_LOCK.md` v2.0)](./frontend/UI_LOCK.md) · [Frontend Development Guide](./docs/FRONTEND_DEVELOPMENT.md) · [Component Registry](./docs/COMPONENT_REGISTRY.md) · [Module Integration Guide](./docs/MODULE_INTEGRATION.md) · [Team Workflow](./docs/TEAM_WORKFLOW.md) · [Environment Template](./.env.example)
 
 ---
@@ -127,9 +127,9 @@ All modules below are currently **Planned (Not Started)**.
 | 07 | Attendance Management | `attendance/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 17 APIs) |
 | 08 | Learning Management | `learning/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 37 APIs) |
 | 09 | Examination Management | `examinations/` | Team B (Kaushal & Viraj) | **Implemented** (FE + BE, 24 APIs) |
-| 10 | Performance Analysis | `performance/` | Team B (Kaushal & Viraj) | Planned |
+| 10 | Performance Analysis | `performance/` | Team B (Kaushal & Viraj) | **Backend Implemented** (18 APIs; FE shell pending) |
 | 11 | Communication Management | `communication/` | Team B (Kaushal & Viraj) | Planned |
-| 12 | Reports & Analytics | `reports/` | Team B (Kaushal & Viraj) | Planned |
+| 12 | Reports & Analytics | `reports/` | Team B (Kaushal & Viraj) | **Backend Implemented** (36 APIs + PDF/XLSX; FE shell pending) |
 
 ---
 
@@ -766,6 +766,8 @@ The core Institute Management System must remain **100% functional without the A
 - **Module 07 — Attendance Management:** 17 backend endpoints (`/api/v1/attendance/*`) + frontend with Daily Attendance, Attendance Register (with Student/Batch Summary drawers), Leave & Exceptions, Late Entries, Absence Alerts, and Attendance Rules.
 - **Module 08 — Learning Management:** 37 backend endpoints (`/api/v1/lms/*`) + frontend with Study Materials, Homework & Submissions, Student Learning Feed, Doubts & Replies, and Syllabus Progress.
 - **Module 09 — Examination Management:** 24 backend endpoints (`/api/v1/exams/*`) + frontend with Examinations, Exam Types, Subject Scheduling, Candidates, Question Bank/Papers, Marks Entry (`scored`/`absent`/`exempted`), Results Preview/Report Cards, and Grading Rules.
+- **Module 10 — Performance Analysis (Backend):** 18 read-only backend endpoints (`/api/v1/performance/*`) covering Student Progress, Subject-wise Performance, Examination Comparisons, Attendance Trends (lecture vs daily kept separate), Score Analysis (weighted vs mean vs median), Performance History, Batch-wise Performance, and structured Progress Reports. Frontend implementation pending.
+- **Module 12 — Reports & Analytics (Backend):** 36 backend endpoints (`/api/v1/reports/*`) covering Fee Collections (exact integer paise), Outstanding Fees & 7-bucket Aging, Attendance Reports (lecture vs daily separate), Examination Reports, Academic/Homework/Syllabus Reports, Student/Batch/Teacher Reports, Role Dashboards, Saved Reports CRUD, and genuine zero-dependency **PDF (`.pdf`)** & **Excel (`.xlsx`)** binary exports. Frontend implementation pending.
 
 **Local Development & Migrations (Windows PowerShell):**
 ```powershell
@@ -780,7 +782,8 @@ npm run dev
 ```
 
 **Pending:**
-- Business logic & API endpoints for Modules 01–06 and 10–12 (D1 tables/views already exist in `000`–`018`).
+- Business logic & API endpoints for Modules 01–06 and 11 (D1 tables/views already exist in `000`–`018`).
+- Frontend implementation for Module 10 (`performance/`) and Module 12 (`reports/`).
 - Master-data lookup endpoints (batches, subjects, courses, rooms, teachers, students).
 - Live Firebase Authentication (`AUTH_REQUIRED=true`), Razorpay payments, WhatsApp outbound delivery (currently disabled), production deployment, and optional AI service.
 
