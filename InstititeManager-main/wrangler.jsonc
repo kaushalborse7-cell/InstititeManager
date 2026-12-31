@@ -1,0 +1,12 @@
+{
+    "name": "institute-management-system",
+    "compatibility_date": "2026-12-28",
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "education-erp-dev",
+            "database_id": "c1f0e8c0-88b9-4d8b-a264-dfe3cb989cb0",
+            "migrations_dir": "./database/d1/migrations"
+        }
+    ]
+}

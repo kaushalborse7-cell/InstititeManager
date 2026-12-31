@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# Python / AI Service
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Cloudflare local database
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Database backup
+education-erp-before-update.sql

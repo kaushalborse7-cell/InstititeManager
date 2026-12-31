@@ -1,0 +1,9 @@
+{
+  "name": "institute-management-system-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../scripts/dev-backend.mjs",
+    "typecheck": "npx tsc -p tsconfig.json --noEmit"
+  }
+}
