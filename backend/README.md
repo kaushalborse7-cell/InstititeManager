@@ -43,6 +43,15 @@ backend/
             ├── types.ts          # Report, dashboard & export DTOs
             ├── pdf.ts            # Zero-dependency Workers-native PDF 1.4 generator
             └── excel.ts          # Zero-dependency Workers-native OpenXML (.xlsx) generator
+        └── communication/        # Module 11 — Communication Management (53 endpoints, Manual WhatsApp)
+            ├── routes.ts         # HTTP route bindings (/api/v1/communication/...)
+            ├── service.ts        # RBAC, consent enforcement, notices, PTM, manual dispatch lifecycle
+            ├── repository.ts     # Parameterized D1 SQL (manual_whatsapp_dispatches, PTM, notices, inbox)
+            ├── schemas.ts        # Zod validation schemas for all 53 endpoints
+            ├── types.ts          # Domain & DTO types
+            ├── whatsapp.ts       # Pure phone normalization, masking & single-pass wa.me URL builder
+            ├── templates.ts      # Safe literal {{var}} substitution & INR formatting
+            └── scheduler.ts      # Due checks, source staleness revalidation & IST slot windows
 ```
 
 ## Running Locally
@@ -60,7 +69,7 @@ Or from the repository root (persisting local D1 state):
 npx wrangler dev backend/src/index.ts --config wrangler.jsonc --persist-to .wrangler/state --local --ip 127.0.0.1 --port 8787
 ```
 
-Before running locally for the first time (or after pulling new migrations), apply pending local D1 migrations (`000`–`021`):
+Before running locally for the first time (or after pulling new migrations), apply pending local D1 migrations (`000`–`022`):
 
 ```powershell
 npx wrangler d1 migrations apply DB --config wrangler.jsonc --persist-to .wrangler/state --local
@@ -160,6 +169,19 @@ Invoke-WebRequest -Method POST -Uri "http://127.0.0.1:8787/api/v1/reports/export
 - **Financial accuracy:** All monetary values stay in **integer paise** (`netCollectionPaise = grossConfirmedPaise - confirmedRefundPaise`), pending/failed transactions excluded, allocations pre-aggregated per payment (zero duplication), discounts never double-deducted.
 - **Export limits & storage:** Immediate binary downloads with `MAX_EXPORT_ROWS = 5000` (returns `413 EXPORT_LIMIT_EXCEEDED` instead of truncating). Persistent R2 storage is not configured, so `report_exports.object_key` is `null` and `downloadAvailable` is `false`.
 - **RBAC:** `ADMIN` accesses all fee/teacher/admin dashboard reports; `TEACHER` accesses assigned academic/batch/student/own-teacher reports (never financial totals); `STUDENT` accesses own progress, published exams, attendance, own fee summary, and student dashboard.
+
+## Module 11 — Communication Management (`/api/v1/communication`)
+
+53 endpoints implementing **manual WhatsApp Click-to-Chat ONLY** (`https://wa.me/<digits>?text=<encoded>`), notices & batch broadcast queues with sibling deduplication, safe `{{placeholder}}` templates, read-only attendance/result alert views, fee reminder queuing (`ADMIN` only), PTM events/slot generation/conflict checks/bookings, manual due reminders, unified history, and in-app notification inbox.
+
+- **Manual vs Provider Status Separation:** Uses additive `manual_whatsapp_dispatches` table (migration `022_communication_manual_dispatch.sql`). Provider-oriented `notification_deliveries` statuses are never faked for manual clicks; `deliveryStatus` is always `null` for manual dispatches.
+- **Privacy & Consent Enforcement:** Resolves strictly `student_guardians.is_primary = 1`, checks `phone`, `whatsapp_opt_in = 1`, and `verified_at` (no silent fallback). Raw phone numbers and full `wa.me` URLs are never stored in D1 or audit logs; `/preview` and `/whatsapp-link` responses include `Cache-Control: no-store`.
+- **RBAC:** `ADMIN` full access; `TEACHER` assigned batches only (no fees, no template writes, no institute-wide notices); `STUDENT` own inbox, published notices, and own PTM events/bookings only.
+
+```powershell
+# Quick Module 11 check
+Invoke-RestMethod "http://127.0.0.1:8787/api/v1/communication/summary"
+```
 
 ```powershell
 # PowerShell snippet marker retained for readability

@@ -9,10 +9,11 @@ This directory is the shared database contract for all four developers. It cover
 - Original migrations 001–003 and their seed files were retained verbatim. A stray trailing character in queries/003_get_permissions.sql was corrected.
 - Migration 000 captures the institutes and branches tables already created manually. Migration 004 captures academic years as previously taught. Both use CREATE TABLE IF NOT EXISTS, so the demonstrated existing tables remain in place.
 - Migrations 005–018 implement the remaining modules, report views and demo import history.
-- Additive extension migrations **019–021** add backend-required columns/settings without altering 000–018 or breaking reporting views:
+- Additive extension migrations **019–022** add backend-required columns/settings without altering 000–018 or breaking reporting views:
   - `019_attendance_extensions.sql` — leave document/decision metadata and default attendance rules settings.
   - `020_learning_management_extensions.sql` — soft-delete, syllabus links, attachment metadata, late/graded flags, doubt resolution metadata, and topic status/completion fields.
   - `021_examination_management_extensions.sql` — exam workflow/locking/rounding, subject schedule/room/weightage, paper access window & answer key, candidate eligibility, mark breakdown/exemption/retest, and grading rule metadata.
+  - `022_communication_manual_dispatch.sql` — `manual_whatsapp_dispatches` table (strictly separating manual Click-to-Chat statuses from provider `notification_deliveries`), additive `notices`/`ptm_events`/`notification_templates` metadata columns, and default non-outbound communication settings (`country_code`, `result_include_marks`, `manual_whatsapp_enabled`, `fee_reminder_enabled`, `ptm_reminder_minutes_before`).
 - The existing empty database/migrations/ files are retained as legacy placeholders. Do not put D1 work there.
 - Root wrangler.jsonc includes the existing database ID and migrations_dir; scripts/setup-d1.ps1 adds a one-command workflow and does not deploy a Worker.
 - The final D1 schema is single-institute; there is no institute_id on all operational tables. Only branches refer to institutes. Keep one default branch; the demo uses the first existing branch and does not add additional locations to an existing install.
@@ -60,7 +61,7 @@ First take a backup/export or confirm a recoverable D1 Time Travel bookmark in C
 
 Default is local (Wrangler local database); local demo and remote database data are independent.
 
-**Apply pending migrations to local D1** (required after pulling `019`–`021` to avoid `D1_ERROR: no such column` errors in Modules 07–09):
+**Apply pending migrations to local D1** (required after pulling `019`–`022` to avoid `D1_ERROR: no such column` / missing table errors in Modules 07–11):
 
 ```powershell
 npx wrangler d1 migrations apply DB --config wrangler.jsonc --persist-to .wrangler/state --local
@@ -98,7 +99,7 @@ Expected counts for a clean fixture database (existing additional manual branche
 
 | Metric | Count |
 |---|---:|
-| Application tables (including demo history) | 87 |
+| Application tables (including demo history & manual dispatch) | 88 |
 | Read-only views | 13 |
 | Seeded rows | 25,594 |
 | User accounts | 215 |
