@@ -1165,10 +1165,19 @@ export class AdmissionsRepository {
   async listStudentDocuments(studentId: number): Promise<StudentDocumentRow[]> {
     const res = await this.db
       .prepare(
-        `SELECT id, student_id, document_type, object_key, uploaded_at
-         FROM student_documents
-         WHERE student_id = ?
-         ORDER BY uploaded_at DESC, id DESC`,
+        `SELECT
+           sd.id, sd.student_id, sd.document_type, sd.object_key, sd.uploaded_at,
+           COALESCE(
+             (SELECT CASE al.action WHEN 'verified' THEN 'verified' WHEN 'rejected' THEN 'rejected' ELSE 'pending' END
+              FROM audit_logs al
+              WHERE al.entity_type = 'student_document' AND al.entity_id = sd.id
+                AND al.action IN ('verified', 'rejected')
+              ORDER BY al.created_at DESC, al.id DESC LIMIT 1),
+             'pending'
+           ) AS verification_status
+         FROM student_documents sd
+         WHERE sd.student_id = ?
+         ORDER BY sd.uploaded_at DESC, sd.id DESC`,
       )
       .bind(studentId)
       .all<StudentDocumentRow>();
@@ -1178,13 +1187,39 @@ export class AdmissionsRepository {
   async getDocumentById(documentId: number): Promise<StudentDocumentRow | null> {
     return this.db
       .prepare(
-        `SELECT id, student_id, document_type, object_key, uploaded_at
-         FROM student_documents
-         WHERE id = ?
+        `SELECT
+           sd.id, sd.student_id, sd.document_type, sd.object_key, sd.uploaded_at,
+           COALESCE(
+             (SELECT CASE al.action WHEN 'verified' THEN 'verified' WHEN 'rejected' THEN 'rejected' ELSE 'pending' END
+              FROM audit_logs al
+              WHERE al.entity_type = 'student_document' AND al.entity_id = sd.id
+                AND al.action IN ('verified', 'rejected')
+              ORDER BY al.created_at DESC, al.id DESC LIMIT 1),
+             'pending'
+           ) AS verification_status
+         FROM student_documents sd
+         WHERE sd.id = ?
          LIMIT 1`,
       )
       .bind(documentId)
       .first<StudentDocumentRow>();
+  }
+
+  async verifyStudentDocument(
+    documentId: number,
+    status: 'verified' | 'rejected',
+    actorId: number,
+    reason: string | null,
+    now: string,
+  ): Promise<void> {
+    await this.insertAuditLog({
+      actorId,
+      entityType: 'student_document',
+      entityId: documentId,
+      action: status,
+      reason,
+      createdAt: now,
+    });
   }
 
   async addStudentDocument(input: {
@@ -1432,14 +1467,38 @@ export class AdmissionsRepository {
     actorId: number;
     note?: string | null;
     now: string;
-  }): Promise<number> {
+  }): Promise<number | null> {
     const res = await this.db
       .prepare(
         `INSERT INTO enrollments (student_id, batch_id, start_date, end_date, status)
-         VALUES (?, ?, ?, NULL, 'active')`,
+         SELECT ?, ?, ?, NULL, 'active'
+         WHERE EXISTS (SELECT 1 FROM batches WHERE id = ? AND status = 'active')
+           AND EXISTS (SELECT 1 FROM students WHERE id = ? AND status = 'active')
+           AND (SELECT COUNT(*) FROM enrollments WHERE batch_id = ? AND status = 'active')
+               < (SELECT capacity FROM batches WHERE id = ?)
+           AND NOT EXISTS (
+             SELECT 1 FROM enrollments WHERE student_id = ? AND batch_id = ? AND status = 'active'
+           )
+           AND NOT EXISTS (
+             SELECT 1 FROM enrollments WHERE student_id = ? AND batch_id = ? AND start_date = ?
+           )`,
       )
-      .bind(input.studentId, input.batchId, input.startDate)
+      .bind(
+        input.studentId,
+        input.batchId,
+        input.startDate,
+        input.batchId,
+        input.studentId,
+        input.batchId,
+        input.batchId,
+        input.studentId,
+        input.batchId,
+        input.studentId,
+        input.batchId,
+        input.startDate,
+      )
       .run();
+    if (Number(res.meta.changes ?? 0) === 0) return null;
     const enrollmentId = Number(res.meta.last_row_id);
     await this.insertAuditLog({
       actorId: input.actorId,
@@ -1553,16 +1612,45 @@ export class AdmissionsRepository {
   // 8. Admission Confirmation & Overview
   // -------------------------------------------------------------------------
 
+  async getFeePlanForAdmission(feePlanId: number): Promise<{
+    id: number;
+    course_id: number;
+    academic_year_id: number;
+    base_paise: number;
+  } | null> {
+    return this.db
+      .prepare('SELECT id, course_id, academic_year_id, base_paise FROM fee_plans WHERE id = ? LIMIT 1')
+      .bind(feePlanId)
+      .first();
+  }
+
+  async hasStudentFeePlan(enrollmentId: number): Promise<boolean> {
+    const row = await this.db
+      .prepare('SELECT 1 AS ok FROM student_fee_plans WHERE enrollment_id = ? LIMIT 1')
+      .bind(enrollmentId)
+      .first<{ ok: number }>();
+    return Boolean(row);
+  }
+
+  async getInstituteName(): Promise<string> {
+    const row = await this.db
+      .prepare('SELECT name FROM institutes ORDER BY id ASC LIMIT 1')
+      .first<{ name: string }>();
+    return row?.name ?? 'Institute Management System';
+  }
+
   async confirmAdmissionApprove(input: {
     admissionId: number;
     studentId: number;
     userId: number;
+    enrollmentId: number;
     enquiryId: number | null;
     activateLogin: boolean;
+    feePlan?: { id: number; basePaise: number } | null;
     approverId: number;
     reason: string | null;
     now: string;
-  }): Promise<void> {
+  }): Promise<boolean> {
     const stmts: D1PreparedStatement[] = [
       this.db
         .prepare(
@@ -1572,23 +1660,54 @@ export class AdmissionsRepository {
         )
         .bind(input.approverId, input.now, input.admissionId),
       this.db
-        .prepare("UPDATE students SET status = 'active' WHERE id = ?")
+        .prepare(
+          `UPDATE students SET status = 'active'
+           WHERE id = ? AND changes() > 0`,
+        )
         .bind(input.studentId),
     ];
 
     if (input.activateLogin) {
       stmts.push(
         this.db
-          .prepare("UPDATE users SET status = 'active', updated_at = ? WHERE id = ? AND status = 'pending'")
-          .bind(input.now, input.userId),
+          .prepare(
+            `UPDATE users SET status = 'active', updated_at = ?
+             WHERE id = ? AND status = 'pending'
+               AND EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'approved' AND admitted_at = ?)`,
+          )
+          .bind(input.now, input.userId, input.admissionId, input.now),
       );
     }
 
     if (input.enquiryId !== null) {
       stmts.push(
         this.db
-          .prepare("UPDATE enquiries SET status = 'converted' WHERE id = ? AND status <> 'converted'")
-          .bind(input.enquiryId),
+          .prepare(
+            `UPDATE enquiries SET status = 'converted'
+             WHERE id = ? AND status <> 'converted'
+               AND EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'approved' AND admitted_at = ?)`,
+          )
+          .bind(input.enquiryId, input.admissionId, input.now),
+      );
+    }
+
+    if (input.feePlan) {
+      stmts.push(
+        this.db
+          .prepare(
+            `INSERT INTO student_fee_plans (enrollment_id, fee_plan_id, base_paise, status)
+             SELECT ?, ?, ?, 'active'
+             WHERE NOT EXISTS (SELECT 1 FROM student_fee_plans WHERE enrollment_id = ?)
+               AND EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'approved' AND admitted_at = ?)`,
+          )
+          .bind(
+            input.enrollmentId,
+            input.feePlan.id,
+            input.feePlan.basePaise,
+            input.enrollmentId,
+            input.admissionId,
+            input.now,
+          ),
       );
     }
 
@@ -1596,12 +1715,14 @@ export class AdmissionsRepository {
       this.db
         .prepare(
           `INSERT INTO audit_logs (actor_id, entity_type, entity_id, action, reason, created_at)
-           VALUES (?, 'admission', ?, 'approved', ?, ?)`,
+           SELECT ?, 'admission', ?, 'approved', ?, ?
+           WHERE EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'approved' AND admitted_at = ?)`,
         )
-        .bind(input.approverId, input.admissionId, input.reason, input.now),
+        .bind(input.approverId, input.admissionId, input.reason, input.now, input.admissionId, input.now),
     );
 
-    await this.db.batch(stmts);
+    const results = await this.db.batch(stmts);
+    return Number(results[0].meta.changes ?? 0) > 0;
   }
 
   async confirmAdmissionReject(input: {
@@ -1611,8 +1732,8 @@ export class AdmissionsRepository {
     reason: string | null;
     todayDate: string;
     now: string;
-  }): Promise<void> {
-    await this.db.batch([
+  }): Promise<boolean> {
+    const results = await this.db.batch([
       this.db
         .prepare(
           `UPDATE admissions
@@ -1624,16 +1745,63 @@ export class AdmissionsRepository {
         .prepare(
           `UPDATE enrollments
            SET status = 'withdrawn', end_date = ?
+           WHERE id = ? AND status = 'active'
+             AND EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'rejected')`,
+        )
+        .bind(input.todayDate, input.enrollmentId, input.admissionId),
+      this.db
+        .prepare(
+          `INSERT INTO audit_logs (actor_id, entity_type, entity_id, action, reason, created_at)
+           SELECT ?, 'admission', ?, 'rejected', ?, ?
+           WHERE EXISTS (SELECT 1 FROM admissions WHERE id = ? AND status = 'rejected')`,
+        )
+        .bind(input.approverId, input.admissionId, input.reason, input.now, input.admissionId),
+    ]);
+    return Number(results[0].meta.changes ?? 0) > 0;
+  }
+
+  async cancelAdmission(input: {
+    admissionId: number;
+    enrollmentId: number;
+    studentId: number;
+    userId: number;
+    approverId: number;
+    reason: string;
+    todayDate: string;
+    now: string;
+  }): Promise<boolean> {
+    const results = await this.db.batch([
+      this.db
+        .prepare(
+          `UPDATE admissions
+           SET status = 'rejected', approved_by = ?
+           WHERE id = ? AND status IN ('pending', 'approved')`,
+        )
+        .bind(input.approverId, input.admissionId),
+      this.db
+        .prepare(
+          `UPDATE enrollments
+           SET status = 'withdrawn', end_date = ?
            WHERE id = ? AND status = 'active'`,
         )
         .bind(input.todayDate, input.enrollmentId),
       this.db
         .prepare(
+          `UPDATE users
+           SET status = 'inactive', updated_at = ?
+           WHERE id = ? AND NOT EXISTS (
+             SELECT 1 FROM enrollments WHERE student_id = ? AND status = 'active'
+           )`,
+        )
+        .bind(input.now, input.userId, input.studentId),
+      this.db
+        .prepare(
           `INSERT INTO audit_logs (actor_id, entity_type, entity_id, action, reason, created_at)
-           VALUES (?, 'admission', ?, 'rejected', ?, ?)`,
+           VALUES (?, 'admission', ?, 'cancelled', ?, ?)`,
         )
         .bind(input.approverId, input.admissionId, input.reason, input.now),
     ]);
+    return Number(results[0].meta.changes ?? 0) > 0;
   }
 
   async getOverview(nowIso: string): Promise<AdmissionsOverviewData> {

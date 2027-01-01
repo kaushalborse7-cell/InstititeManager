@@ -1,6 +1,7 @@
 import { jsonOk, parseJsonBody, type Router } from "../../core";
 import {
   addDocumentSchema,
+  cancelAdmissionSchema,
   confirmAdmissionSchema,
   createAdmissionFormSchema,
   createDemoSchema,
@@ -26,6 +27,7 @@ import {
   updateFollowupSchema,
   updateGuardianSchema,
   updateRegistrationSchema,
+  verifyDocumentSchema,
 } from "./schemas";
 import { AdmissionsService } from "./service";
 
@@ -343,6 +345,20 @@ export function registerAdmissionsRoutes(router: Router): void {
     },
   );
 
+  router.patch(
+    `${BASE}/documents/:documentId/verify`,
+    async ({ params, request, env, auth }) => {
+      const documentId = positiveIntIdSchema.parse(params.documentId);
+      const body = verifyDocumentSchema.parse(await parseJsonBody(request));
+      const data = await new AdmissionsService(env).verifyDocument(
+        documentId,
+        body,
+        auth,
+      );
+      return jsonOk(data);
+    },
+  );
+
   // -------------------------------------------------------------------------
   // 7. Batch Allocation & Transfers
   // -------------------------------------------------------------------------
@@ -419,6 +435,39 @@ export function registerAdmissionsRoutes(router: Router): void {
         auth,
       );
       return jsonOk(data);
+    },
+  );
+
+  router.post(
+    `${BASE}/:admissionId/cancel`,
+    async ({ params, request, env, auth }) => {
+      const admissionId = positiveIntIdSchema.parse(params.admissionId);
+      const body = cancelAdmissionSchema.parse(await parseJsonBody(request));
+      const data = await new AdmissionsService(env).cancelAdmission(
+        admissionId,
+        body,
+        auth,
+      );
+      return jsonOk(data);
+    },
+  );
+
+  router.get(
+    `${BASE}/:admissionId/confirmation-pdf`,
+    async ({ params, env, auth }) => {
+      const admissionId = positiveIntIdSchema.parse(params.admissionId);
+      const { bytes, filename } = await new AdmissionsService(env).getConfirmationPdf(
+        admissionId,
+        auth,
+      );
+      return new Response(bytes, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="${filename}"`,
+          'Cache-Control': 'no-store',
+        },
+      });
     },
   );
 

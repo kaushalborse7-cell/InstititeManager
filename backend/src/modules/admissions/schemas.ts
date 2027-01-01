@@ -298,6 +298,11 @@ export const deleteDocumentSchema = z
   })
   .optional();
 
+export const verifyDocumentSchema = z.object({
+  status: z.enum(['verified', 'rejected']),
+  reason: z.string().trim().max(500).optional(),
+});
+
 // ---------------------------------------------------------------------------
 // 7. Batch Allocation & Transfers
 // ---------------------------------------------------------------------------
@@ -347,4 +352,9 @@ export const confirmAdmissionSchema = z.object({
   reason: z.string().trim().max(500).optional(),
   activateLogin: z.boolean().default(true),
   requireDocuments: z.boolean().default(false),
+  feePlanId: positiveIntIdSchema.optional(),
+});
+
+export const cancelAdmissionSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
 });
