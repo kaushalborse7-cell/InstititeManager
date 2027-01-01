@@ -1,1 +1,0 @@
-SELECT u.full_name, t.employee_code,b.name AS batch,s.name AS subject FROM teacher_assignments a JOIN teachers t ON t.id=a.teacher_id JOIN users u ON u.id=t.user_id JOIN batch_subjects bs ON bs.id=a.batch_subject_id JOIN batches b ON b.id=bs.batch_id JOIN subjects s ON s.id=bs.subject_id ORDER BY u.full_name,b.name,s.name;

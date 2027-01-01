@@ -1,1 +1,0 @@
-SELECT s.admission_number,s.name AS student,b.name AS batch,y.name AS academic_year,e.status FROM enrollments e JOIN students s ON s.id=e.student_id JOIN batches b ON b.id=e.batch_id JOIN academic_years y ON y.id=b.academic_year_id ORDER BY s.id;
