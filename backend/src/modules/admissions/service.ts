@@ -1,8 +1,10 @@
 import { AppError, getKolkataDateString, nowUtcIso, requireRole, type AuthContext, type Env } from '../../core';
 import type { z } from 'zod';
+import { buildAdmissionConfirmationPdf } from './pdf';
 import { AdmissionsRepository } from './repository';
 import type {
   addDocumentSchema,
+  cancelAdmissionSchema,
   confirmAdmissionSchema,
   createAdmissionFormSchema,
   createDemoSchema,
@@ -27,6 +29,7 @@ import type {
   updateFollowupSchema,
   updateGuardianSchema,
   updateRegistrationSchema,
+  verifyDocumentSchema,
 } from './schemas';
 import type { GuardianRow } from './types';
 
@@ -655,7 +658,7 @@ export class AdmissionsService {
           `Student ${studentId} already has an active enrollment in batch ${batch.batch_name}`,
         );
       }
-      enrollmentId = await this.repo.createEnrollment({
+      const createdEnrollmentId = await this.repo.createEnrollment({
         studentId,
         batchId: batch.batch_id,
         startDate: input.startDate ?? getKolkataDateString(),
@@ -663,6 +666,14 @@ export class AdmissionsService {
         note: 'Allocated via admission form submission',
         now,
       });
+      if (createdEnrollmentId === null) {
+        throw new AppError(
+          409,
+          'ALLOCATION_CONFLICT',
+          'Seat availability or enrollment state changed; please retry',
+        );
+      }
+      enrollmentId = createdEnrollmentId;
     }
 
     // Store any initial document references attached to the admission form
@@ -780,6 +791,25 @@ export class AdmissionsService {
     return { deleted: true, id: documentId, studentId: doc.student_id };
   }
 
+  async verifyDocument(
+    documentId: number,
+    input: z.infer<typeof verifyDocumentSchema>,
+    auth: AuthContext,
+  ) {
+    requireRole(auth, 'ADMIN');
+    const doc = await this.repo.getDocumentById(documentId);
+    if (!doc) throw new AppError(404, 'DOCUMENT_NOT_FOUND', `Document ${documentId} not found`);
+
+    await this.repo.verifyStudentDocument(
+      documentId,
+      input.status,
+      auth.userId,
+      input.reason ?? null,
+      nowUtcIso(),
+    );
+    return this.repo.getDocumentById(documentId);
+  }
+
   // -------------------------------------------------------------------------
   // 7. Batch Allocation & Transfers
   // -------------------------------------------------------------------------
@@ -835,6 +865,13 @@ export class AdmissionsService {
       note: input.note ?? null,
       now: nowUtcIso(),
     });
+    if (id === null) {
+      throw new AppError(
+        409,
+        'ALLOCATION_CONFLICT',
+        'Seat availability or enrollment state changed; please retry',
+      );
+    }
 
     return this.repo.getEnrollmentById(id);
   }
@@ -991,18 +1028,53 @@ export class AdmissionsService {
         );
       }
 
-      await this.repo.confirmAdmissionApprove({
+      let feePlan: { id: number; basePaise: number } | null = null;
+      if (input.feePlanId !== undefined) {
+        const template = await this.repo.getFeePlanForAdmission(input.feePlanId);
+        if (!template) {
+          throw new AppError(404, 'FEE_PLAN_NOT_FOUND', `Fee plan template ${input.feePlanId} not found`);
+        }
+        if (
+          template.course_id !== admission.course_id ||
+          template.academic_year_id !== admission.academic_year_id
+        ) {
+          throw new AppError(
+            400,
+            'FEE_PLAN_MISMATCH',
+            'Fee plan course and academic year must match the admission batch',
+          );
+        }
+        if (await this.repo.hasStudentFeePlan(admission.enrollment_id)) {
+          throw new AppError(
+            409,
+            'FEE_PLAN_ALREADY_ASSIGNED',
+            'This admission enrollment already has a fee plan assigned',
+          );
+        }
+        feePlan = { id: template.id, basePaise: template.base_paise };
+      }
+
+      const approved = await this.repo.confirmAdmissionApprove({
         admissionId,
         studentId: admission.student_id,
         userId: admission.user_id,
+        enrollmentId: admission.enrollment_id,
         enquiryId: admission.enquiry_id,
         activateLogin: input.activateLogin,
+        feePlan,
         approverId: auth.userId,
         reason: input.reason ?? 'Admission confirmed',
         now,
       });
+      if (!approved) {
+        throw new AppError(
+          409,
+          'ADMISSION_ALREADY_DECIDED',
+          `Admission ${admissionId} was already decided`,
+        );
+      }
     } else {
-      await this.repo.confirmAdmissionReject({
+      const rejected = await this.repo.confirmAdmissionReject({
         admissionId,
         enrollmentId: admission.enrollment_id,
         approverId: auth.userId,
@@ -1010,9 +1082,91 @@ export class AdmissionsService {
         todayDate: getKolkataDateString(),
         now,
       });
+      if (!rejected) {
+        throw new AppError(
+          409,
+          'ADMISSION_ALREADY_DECIDED',
+          `Admission ${admissionId} was already decided`,
+        );
+      }
     }
 
     return this.getAdmissionForm(admissionId, auth);
+  }
+
+  async cancelAdmission(
+    admissionId: number,
+    input: z.infer<typeof cancelAdmissionSchema>,
+    auth: AuthContext,
+  ) {
+    requireRole(auth, 'ADMIN');
+    const admission = await this.repo.getAdmissionFormById(admissionId);
+    if (!admission) {
+      throw new AppError(404, 'ADMISSION_NOT_FOUND', `Admission ${admissionId} not found`);
+    }
+    if (admission.status === 'rejected') {
+      throw new AppError(
+        409,
+        'ADMISSION_ALREADY_CANCELLED',
+        `Admission ${admissionId} is already rejected or cancelled`,
+      );
+    }
+    const cancelled = await this.repo.cancelAdmission({
+      admissionId,
+      enrollmentId: admission.enrollment_id,
+      studentId: admission.student_id,
+      userId: admission.user_id,
+      approverId: auth.userId,
+      reason: input.reason,
+      todayDate: getKolkataDateString(),
+      now: nowUtcIso(),
+    });
+    if (!cancelled) {
+      throw new AppError(409, 'ADMISSION_ALREADY_CANCELLED', `Admission ${admissionId} could not be cancelled`);
+    }
+    return this.getAdmissionForm(admissionId, auth);
+  }
+
+  async getConfirmationPdf(admissionId: number, auth: AuthContext) {
+    requireRole(auth, 'ADMIN', 'STUDENT');
+    const admission = await this.repo.getAdmissionFormById(admissionId);
+    if (!admission) {
+      throw new AppError(404, 'ADMISSION_NOT_FOUND', `Admission ${admissionId} not found`);
+    }
+    if (auth.role === 'STUDENT' && auth.studentId !== admission.student_id) {
+      throw new AppError(403, 'FORBIDDEN', 'You can only download your own admission confirmation');
+    }
+    if (admission.status !== 'approved') {
+      throw new AppError(
+        409,
+        'ADMISSION_NOT_APPROVED',
+        'Confirmation PDF is available only after admission approval',
+      );
+    }
+    const instituteName = await this.repo.getInstituteName();
+    const bytes = buildAdmissionConfirmationPdf({
+      admissionId: admission.id,
+      admissionNumber: admission.admission_number,
+      studentName: admission.student_name,
+      school: admission.student_school,
+      board: admission.student_board,
+      courseName: admission.course_name,
+      batchName: admission.batch_name,
+      branchName: admission.branch_name,
+      academicYearName: admission.academic_year_name,
+      primaryGuardianName: admission.primary_guardian_name,
+      primaryGuardianPhone: admission.primary_guardian_phone,
+      status: admission.status,
+      admittedAt: admission.admitted_at,
+      approvedByName: admission.approved_by_name,
+      documentCount: admission.document_count,
+      instituteName,
+    });
+    const safeNumber = admission.admission_number.replace(/[^A-Za-z0-9_-]/g, '_');
+    return {
+      bytes,
+      filename: `Admission-Confirmation-${safeNumber}.pdf`,
+    };
   }
 
   async getAdmissionAuditLogs(admissionId: number, auth: AuthContext) {

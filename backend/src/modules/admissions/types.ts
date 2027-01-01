@@ -172,6 +172,7 @@ export interface StudentDocumentRow {
   document_type: string;
   object_key: string;
   uploaded_at: string;
+  verification_status?: 'pending' | 'verified' | 'rejected';
 }
 
 // ---------------------------------------------------------------------------
