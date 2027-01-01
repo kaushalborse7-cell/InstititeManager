@@ -77,6 +77,11 @@ export const previewMessageOverrideSchema = z.object({
   messageBody: z.string().trim().min(1).max(4096).optional(),
 });
 
+export const updateRecipientPhoneSchema = z.object({
+  phone: z.string().trim().min(7, 'Phone number is too short').max(25, 'Phone number is too long'),
+  guardianName: z.string().trim().min(1).max(120).optional(),
+});
+
 export const attendanceAlertsQuerySchema = paginationSchema.extend({
   batchId: positiveIntId.optional(),
   enrollmentId: positiveIntId.optional(),

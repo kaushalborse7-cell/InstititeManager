@@ -586,6 +586,75 @@ export class CommunicationRepository {
     return (res.meta.changes ?? 0) > 0;
   }
 
+  async upsertPrimaryGuardianWhatsAppPhone(input: {
+    studentId: number;
+    guardianId: number | null;
+    phone: string;
+    guardianName?: string;
+  }): Promise<number> {
+    const ts = nowUtcIso();
+    if (input.guardianId) {
+      await this.db
+        .prepare(
+          `UPDATE guardians
+           SET phone = ?,
+               verified_at = COALESCE(verified_at, ?),
+               whatsapp_opt_in = 1,
+               name = COALESCE(?, name)
+           WHERE id = ?`,
+        )
+        .bind(input.phone, ts, input.guardianName?.trim() || null, input.guardianId)
+        .run();
+      return input.guardianId;
+    }
+
+    const insertGuardian = await this.db
+      .prepare(
+        `INSERT INTO guardians (name, phone, verified_at, whatsapp_opt_in)
+         VALUES (?, ?, ?, 1)`,
+      )
+      .bind(input.guardianName?.trim() || 'Parent/Guardian', input.phone, ts)
+      .run();
+    const newGuardianId = Number(insertGuardian.meta.last_row_id);
+
+    await this.db
+      .prepare(
+        `INSERT INTO student_guardians (student_id, guardian_id, relationship, is_primary)
+         VALUES (?, ?, 'guardian', 1)
+         ON CONFLICT(student_id, guardian_id) DO UPDATE SET is_primary = 1`,
+      )
+      .bind(input.studentId, newGuardianId)
+      .run();
+
+    return newGuardianId;
+  }
+
+  async markDispatchEligibleWithGuardian(
+    id: number,
+    guardianId: number,
+    recipientMasked: string,
+  ): Promise<void> {
+    const ts = nowUtcIso();
+    await this.db
+      .prepare(
+        `UPDATE manual_whatsapp_dispatches
+         SET guardian_id = ?,
+             recipient_masked = ?,
+             eligibility_status = 'eligible',
+             dispatch_status = CASE
+               WHEN dispatch_status IN ('SUPPRESSED', 'FAILED', 'SKIPPED') THEN 'READY'
+               ELSE dispatch_status
+             END,
+             failure_reason = NULL,
+             skip_reason = NULL,
+             version = version + 1,
+             updated_at = ?
+         WHERE id = ?`,
+      )
+      .bind(guardianId, recipientMasked, ts, id)
+      .run();
+  }
+
   async confirmManualSent(
     id: number,
     actorId: number,

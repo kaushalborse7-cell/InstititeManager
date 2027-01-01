@@ -44,7 +44,7 @@ export class ReportsRepository {
       .prepare(
         `SELECT id, name, start_date, end_date
          FROM academic_years
-         ORDER BY is_active DESC, id DESC
+         ORDER BY (status = 'active') DESC, id DESC
          LIMIT 1`,
       )
       .first<{ id: number; name: string; start_date: string; end_date: string }>();

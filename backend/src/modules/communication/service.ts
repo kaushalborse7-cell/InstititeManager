@@ -571,6 +571,53 @@ export class CommunicationService {
     };
   }
 
+  async updateRecipientPhone(
+    auth: AuthContext,
+    messageId: number,
+    input: { phone: string; guardianName?: string },
+  ) {
+    const dispatch = await this.getManualMessage(auth, messageId);
+    if (dispatch.dispatchStatus === 'CANCELLED' || dispatch.dispatchStatus === 'MANUALLY_SENT') {
+      throw new AppError(
+        409,
+        'INVALID_DISPATCH_STATUS',
+        `Cannot update recipient phone when dispatch status is ${dispatch.dispatchStatus}`,
+      );
+    }
+
+    const settings = await this.repo.getSettings();
+    const norm = normalizePhoneNumber(input.phone, settings.countryCode);
+    if (!norm.valid || !norm.normalized || !norm.masked) {
+      throw new AppError(400, 'INVALID_PHONE', norm.reason ?? 'Invalid WhatsApp phone number');
+    }
+
+    const recipient = await this.repo.getPrimaryGuardianForEnrollment(dispatch.enrollmentId);
+    if (!recipient) {
+      throw new AppError(404, 'ENROLLMENT_NOT_FOUND', 'Enrollment not found');
+    }
+
+    const storedPhone = `+${norm.normalized}`;
+    const guardianId = await this.repo.upsertPrimaryGuardianWhatsAppPhone({
+      studentId: recipient.studentId,
+      guardianId: recipient.guardianId,
+      phone: storedPhone,
+      guardianName: input.guardianName,
+    });
+
+    await this.repo.markDispatchEligibleWithGuardian(dispatch.id, guardianId, norm.masked);
+    await this.repo.writeAuditLog(
+      auth.userId,
+      'manual_whatsapp_dispatches',
+      dispatch.id,
+      'GUARDIAN_WHATSAPP_UPDATED',
+      `Updated primary guardian WhatsApp eligibility (${norm.masked})`,
+    );
+
+    const updated = await this.repo.getManualDispatchById(dispatch.id);
+    if (!updated) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to reload updated dispatch');
+    return updated;
+  }
+
   async confirmManualSent(auth: AuthContext, messageId: number, expectedVersion?: number, note?: string) {
     const dispatch = await this.getManualMessage(auth, messageId);
     if (dispatch.dispatchStatus === 'MANUALLY_SENT') {

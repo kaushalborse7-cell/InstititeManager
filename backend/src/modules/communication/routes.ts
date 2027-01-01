@@ -33,6 +33,7 @@ import {
   templatesQuerySchema,
   updateNoticeSchema,
   updatePtmSchema,
+  updateRecipientPhoneSchema,
   updateReminderSchema,
   updateTemplateSchema,
 } from './schemas';
@@ -115,6 +116,15 @@ export function registerCommunicationRoutes(router: Router): void {
       const id = positiveIntId.parse(params.messageId);
       const svc = new CommunicationService(env.DB);
       return svc.generateWhatsAppLink(auth, id);
+    }),
+  );
+
+  router.post(`${base}/messages/:messageId/recipient-phone`, async ({ env, auth, params, request }) =>
+    runNoStore(async () => {
+      const id = positiveIntId.parse(params.messageId);
+      const body = updateRecipientPhoneSchema.parse(await parseJsonBody(request));
+      const svc = new CommunicationService(env.DB);
+      return svc.updateRecipientPhone(auth, id, body);
     }),
   );
 
