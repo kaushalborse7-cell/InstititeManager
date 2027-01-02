@@ -1,12 +1,13 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@/components/forms/FormField';
 import { SideDrawer } from '@/components/modals/Overlays';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type { ApiErrorResponse } from '@/types/common';
-import { useCreateEnquiry, useUpdateEnquiry } from '../../hooks/useAdmissions';
+import { useCourses, useCreateEnquiry, useUpdateEnquiry } from '../../hooks/useAdmissions';
 import { enquiryFormSchema } from '../../schemas/admissions.schema';
 import type { Enquiry } from '../../types/admissions.types';
 import { notifyError, notifySuccess } from '../shared/notify';
@@ -32,6 +33,7 @@ export function EnquiryFormDrawer({ open, onOpenChange, editing }: EnquiryFormDr
   const isEditing = Boolean(editing);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -57,6 +59,13 @@ export function EnquiryFormDrawer({ open, onOpenChange, editing }: EnquiryFormDr
       reset({ name: '', courseId: 1, branchId: undefined, source: 'walk-in', status: 'new' });
     }
   }, [open, editing, reset]);
+
+  const courses = useCourses();
+  // Keep the saved course selectable even if it is no longer in the list.
+  const courseOptions = [...(courses.data ?? [])];
+  if (editing && !courseOptions.some((c) => c.id === editing.course_id)) {
+    courseOptions.push({ id: editing.course_id, name: editing.course_name ?? `Course ${editing.course_id}` });
+  }
 
   const onSubmit = async (values: EnquiryFormValues) => {
     try {
@@ -102,7 +111,7 @@ export function EnquiryFormDrawer({ open, onOpenChange, editing }: EnquiryFormDr
       onOpenChange={onOpenChange}
       size="sm"
       title={isEditing ? `Edit Enquiry #${editing?.id}` : 'New Admission Enquiry'}
-      description="Capture applicant interest, course ID, branch ID, and enquiry source."
+      description="Capture applicant interest, course, branch, and enquiry source."
       footer={
         <div className={styles.drawerFooter}>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -119,10 +128,23 @@ export function EnquiryFormDrawer({ open, onOpenChange, editing }: EnquiryFormDr
           <Input id="enq-name" placeholder="Full name" {...register('name')} />
         </FormField>
         <div className={styles.formRow}>
-          <FormField id="enq-course" label="Course ID" required error={errors.courseId?.message}>
-            <Input id="enq-course" type="number" min={1} {...register('courseId')} />
+          <FormField id="enq-course" label="Course" required error={errors.courseId?.message}>
+            <Controller
+              control={control}
+              name="courseId"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="enq-course"><SelectValue placeholder="Select course" /></SelectTrigger>
+                  <SelectContent>
+                    {courseOptions.map((c) => (
+                      <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </FormField>
-          <FormField id="enq-branch" label="Branch ID" error={errors.branchId?.message}>
+          <FormField id="enq-branch" label="Branch ID (optional)" error={errors.branchId?.message}>
             <Input
               id="enq-branch"
               type="number"
@@ -137,11 +159,20 @@ export function EnquiryFormDrawer({ open, onOpenChange, editing }: EnquiryFormDr
             <Input id="enq-source" placeholder="walk-in, website, referral" {...register('source')} />
           </FormField>
           <FormField id="enq-status" label="Initial Status" error={errors.status?.message}>
-            <select id="enq-status" className={styles.nativeSelect} {...register('status')}>
-              <option value="new">New</option>
-              <option value="contacted">Contacted</option>
-              <option value="demo">Demo</option>
-            </select>
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="enq-status"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+              <SelectItem value="new">New</SelectItem>
+              <SelectItem value="contacted">Contacted</SelectItem>
+              <SelectItem value="demo">Demo</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </FormField>
         </div>
       </form>
