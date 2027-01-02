@@ -426,3 +426,8 @@ export async function updateEnrollmentStatus(
   );
   return unwrapEnvelope<Enrollment>(res.data, `PATCH ${BASE}/enrollments/${enrollmentId}/status`);
 }
+
+export async function listCourses(): Promise<{ id: number; name: string }[]> {
+  const res = await apiClient.get('/api/v1/batches/courses', { ...REQUEST_CONFIG, params: { limit: 100 } });
+  return res.data.data;
+}

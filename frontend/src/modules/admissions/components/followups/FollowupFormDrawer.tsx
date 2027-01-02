@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@/components/forms/FormField';
 import { SideDrawer } from '@/components/modals/Overlays';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -33,6 +34,7 @@ export function FollowupFormDrawer({
 }: FollowupFormDrawerProps) {
   const createMut = useCreateFollowup();
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -108,11 +110,20 @@ export function FollowupFormDrawer({
           <Input id="fu-due" type="datetime-local" {...register('dueAt')} />
         </FormField>
         <FormField id="fu-status" label="Status" error={errors.status?.message}>
-          <select id="fu-status" className={styles.nativeSelect} {...register('status')}>
-            <option value="pending">Pending</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+          <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="fu-status"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
         </FormField>
         <FormField id="fu-remarks" label="Remarks" error={errors.remarks?.message}>
           <Textarea id="fu-remarks" rows={3} placeholder="Call summary or next step..." {...register('remarks')} />

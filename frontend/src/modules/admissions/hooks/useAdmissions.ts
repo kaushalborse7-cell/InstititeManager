@@ -34,6 +34,7 @@ import {
   updateGuardian,
   updateRegistration,
   verifyDocument,
+  listCourses,
 } from '../services/admissions.service';
 import type {
   AddDocumentPayload,
@@ -451,4 +452,8 @@ export function useUpdateEnrollmentStatus() {
       void qc.invalidateQueries({ queryKey: admissionsKeys.all });
     },
   });
+}
+
+export function useCourses() {
+  return useQuery({ queryKey: ['admissions', 'courses'], queryFn: listCourses });
 }

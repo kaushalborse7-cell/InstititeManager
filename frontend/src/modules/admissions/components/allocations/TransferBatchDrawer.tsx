@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@/components/forms/FormField';
 import { SideDrawer } from '@/components/modals/Overlays';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -36,6 +37,7 @@ export function TransferBatchDrawer({
   );
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -105,13 +107,22 @@ export function TransferBatchDrawer({
           error={errors.newBatchId?.message}
         >
           {targetBatches.length > 0 ? (
-            <select id="tb-batch" className={styles.nativeSelect} {...register('newBatchId')}>
+            <Controller
+              control={control}
+              name="newBatchId"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="tb-batch"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
               {targetBatches.map((b) => (
-                <option key={b.batch_id} value={b.batch_id}>
+                <SelectItem key={b.batch_id} value={String(b.batch_id)}>
                   #{b.batch_id} — {b.batch_name} ({b.available_seats} free)
-                </option>
+                </SelectItem>
               ))}
-            </select>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           ) : (
             <Input id="tb-batch" type="number" min={1} {...register('newBatchId')} />
           )}

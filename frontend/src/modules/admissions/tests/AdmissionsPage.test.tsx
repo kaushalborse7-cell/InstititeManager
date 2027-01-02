@@ -13,6 +13,7 @@ vi.mock('@/config/app', () => ({
 }));
 
 vi.mock('../services/admissions.service', () => ({
+  listCourses: vi.fn().mockResolvedValue([]),
   getAdmissionsOverview: vi.fn(),
   listEnquiries: vi.fn(),
   getEnquiry: vi.fn(),

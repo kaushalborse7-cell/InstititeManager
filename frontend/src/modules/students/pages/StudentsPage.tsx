@@ -197,7 +197,7 @@ export function StudentsPage() {
                   className="pl-9"
                 />
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <label htmlFor={`batch-${tab}`} className="sr-only">Filter by batch</label>
                 <select
                   id={`batch-${tab}`}

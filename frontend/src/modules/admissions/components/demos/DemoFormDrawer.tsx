@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@/components/forms/FormField';
 import { SideDrawer } from '@/components/modals/Overlays';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useBatchAvailability, useCreateDemo } from '../../hooks/useAdmissions';
@@ -31,6 +32,7 @@ export function DemoFormDrawer({ open, onOpenChange, defaultEnquiryId }: DemoFor
   const batches = React.useMemo(() => batchesData?.data ?? [], [batchesData?.data]);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -98,13 +100,22 @@ export function DemoFormDrawer({ open, onOpenChange, defaultEnquiryId }: DemoFor
         </FormField>
         <FormField id="dm-batch" label="Batch" required error={errors.batchId?.message}>
           {batches.length > 0 ? (
-            <select id="dm-batch" className={styles.nativeSelect} {...register('batchId')}>
+            <Controller
+              control={control}
+              name="batchId"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="dm-batch"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
               {batches.map((b) => (
-                <option key={b.batch_id} value={b.batch_id}>
+                <SelectItem key={b.batch_id} value={String(b.batch_id)}>
                   #{b.batch_id} — {b.batch_name} ({b.course_name}, {b.available_seats} free)
-                </option>
+                </SelectItem>
               ))}
-            </select>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           ) : (
             <Input id="dm-batch" type="number" min={1} {...register('batchId')} />
           )}
@@ -113,10 +124,19 @@ export function DemoFormDrawer({ open, onOpenChange, defaultEnquiryId }: DemoFor
           <Input id="dm-at" type="datetime-local" {...register('scheduledAt')} />
         </FormField>
         <FormField id="dm-status" label="Initial Status" error={errors.status?.message}>
-          <select id="dm-status" className={styles.nativeSelect} {...register('status')}>
-            <option value="scheduled">Scheduled</option>
-            <option value="attended">Attended</option>
-          </select>
+          <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="dm-status"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+            <SelectItem value="scheduled">Scheduled</SelectItem>
+            <SelectItem value="attended">Attended</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
         </FormField>
         <label className={styles.checkboxRow}>
           <input type="checkbox" {...register('promoteEnquiryToDemo')} />

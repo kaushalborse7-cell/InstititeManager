@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@/components/forms/FormField';
 import { SideDrawer } from '@/components/modals/Overlays';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -34,6 +35,7 @@ export function AllocateBatchDrawer({
   const batches = React.useMemo(() => batchesData?.data ?? [], [batchesData?.data]);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -97,13 +99,22 @@ export function AllocateBatchDrawer({
         </FormField>
         <FormField id="ab-batch" label="Target Batch" required error={errors.batchId?.message}>
           {batches.length > 0 ? (
-            <select id="ab-batch" className={styles.nativeSelect} {...register('batchId')}>
+            <Controller
+              control={control}
+              name="batchId"
+              render={({ field }) => (
+                <Select value={field.value ? String(field.value) : ''} onValueChange={field.onChange}>
+                  <SelectTrigger id="ab-batch"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
               {batches.map((b) => (
-                <option key={b.batch_id} value={b.batch_id}>
+                <SelectItem key={b.batch_id} value={String(b.batch_id)}>
                   #{b.batch_id} — {b.batch_name} ({b.available_seats} free)
-                </option>
+                </SelectItem>
               ))}
-            </select>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           ) : (
             <Input id="ab-batch" type="number" min={1} {...register('batchId')} />
           )}
