@@ -223,3 +223,35 @@
     scroll-behavior: auto !important;
   }
 }
+
+body {
+  background:
+    radial-gradient(circle at 12% 18%, #9fe3c8 0, transparent 38%),
+    radial-gradient(circle at 88% 12%, #b9d9ff 0, transparent 34%),
+    radial-gradient(circle at 70% 88%, #c9f0d9 0, transparent 42%),
+    #f1f9f5 !important;
+  background-attachment: fixed !important;
+}
+#root div:not([class*='bg-']):not([class*='rounded']),
+#root main {
+  background-color: transparent;
+}
+aside,
+header,
+#root div[class*='bg-white'],
+#root [class*='rounded-card'],
+#root [class*='rounded-table'] {
+  background-color: rgba(255, 255, 255, 0.52) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+[role='dialog'] {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(22px);
+}
+
+/* Pill-shaped buttons */
+button.rounded-control,
+a.rounded-control {
+  border-radius: 9999px !important;
+}
